@@ -58,9 +58,12 @@ This file describes *what* we build. `CLAUDE.md` describes *how* we work.
 - It must work on school laptops and Chromebooks in a current browser.
 
 ## Tech stack
-- **Front end:** a single page in plain HTML, CSS and JavaScript.
 - **Hosting and back end:** **Spacefast**, using its **Zero** runtime for the
   database, server handlers, and Google sign-in (app accounts).
+- **Language and libraries (set by Zero):** TypeScript; the page is built with
+  Preact components and Zero's built-in component kit; styling uses Tailwind
+  classes. No extra build tools — Spacefast compiles everything on publish.
+- Still a single-page app, kept simple and well commented.
 - **Source code:** GitHub repo `k0b41t/equity-picks`.
 
 ## Deployment workflow
