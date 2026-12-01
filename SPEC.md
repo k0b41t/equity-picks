@@ -58,9 +58,11 @@ This file describes *what* we build. `CLAUDE.md` describes *how* we work.
 1. Claude writes code and commits it to `main` on GitHub.
 2. The repo is connected to a Spacefast Space; each push to `main` builds and
    publishes automatically.
-3. The Space is served on a subdomain of the teacher's website.
-- _TBD:_ the exact subdomain (e.g. `picks.<your-site>`) and where that site's DNS
-  is managed.
+3. The Space is served on a subdomain of the teacher's website, **omegabluecs.com**.
+- The website is hosted at **GreenGeeks**, which also runs its DNS
+  (nameservers `ns1/ns2.greengeeks.net`). The subdomain's DNS records are added
+  in GreenGeeks cPanel → **Zone Editor**; the main site stays on GreenGeeks.
+- _TBD:_ the exact subdomain (e.g. `picks.omegabluecs.com`).
 
 ## Out of scope (for now)
 _TBD_
