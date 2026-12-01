@@ -31,7 +31,11 @@ This file describes *what* we build. `CLAUDE.md` describes *how* we work.
 - Teachers can add a class roster by:
   - **Typing or pasting** names, one per line.
   - **Uploading a CSV** file (e.g. exported from a gradebook).
-  - **Possibly, later:** pulling the roster from **Google Classroom** (not in v1).
+  - **Downloading a CSV template** — a button that gives teachers a sample file
+    showing the expected format.
+  - **Importing from Google Classroom** — planned for Phase 2 (see Roadmap).
+    Needs our own Google Cloud app with Classroom roster permission, connected to
+    Spacefast sign-in; Google may need to review the app.
 - **Storage:** rosters and pick progress are saved in the app's cloud database,
   so a teacher's classes follow them to any computer.
 - **Sign-in:** teachers sign in with **Google**. Signed-out visitors see no data.
@@ -63,5 +67,15 @@ This file describes *what* we build. `CLAUDE.md` describes *how* we work.
 - The website is hosted at **GreenGeeks**, which also runs its DNS
   (nameservers `ns1/ns2.greengeeks.net`). The subdomain's DNS records are added
   in GreenGeeks cPanel → **Zone Editor**; the main site stays on GreenGeeks.
+## Roadmap
+1. **Phase 1:** the picker, Google sign-in, cloud storage, and rosters by typing,
+   pasting or CSV upload (with a downloadable template), live at
+   equitypicks.omegabluecs.com.
+2. **Phase 2 (committed):** import rosters from Google Classroom. Starts as soon
+   as Phase 1 is working.
+
 ## Out of scope (for now)
-_TBD_
+- Grading, attendance, or tracking how students answered.
+- Student logins — only teachers use the app.
+- A special skip/absent feature — the teacher just picks again.
+- Picking groups or teams.
