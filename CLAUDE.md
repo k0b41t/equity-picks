@@ -34,18 +34,11 @@ this file describes *how* we build it. If they ever conflict, ask before acting.
   so the teacher can read and maintain the code without Claude.
 - After each change, give a brief plain-language explanation of how it works.
 
-## Classroom requirements
-- The app will be used live in class, often projected: large, high-contrast,
-  readable text (nothing smaller than 12pt), usable without a mouse where possible.
-- Accessibility matters: good color contrast, never rely on color alone, and
-  support screen readers with proper labels.
-- It must work on school laptops and Chromebooks in a current browser.
-
 ## Student privacy
 - Never commit real student names, rosters, or any student data to the repo.
   Use clearly fake sample data for testing (e.g. "Student A", "Student B").
-- Keep student data on the teacher's device or in a private store described in
-  `SPEC.md` — never in public files.
+- Product requirements (classroom use, accessibility, where student data is
+  stored) live in `SPEC.md`.
 
 ## Testing
 - Before committing, check that the app actually runs and the changed feature
