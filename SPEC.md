@@ -3,7 +3,7 @@
 Equity Picks is a simple web app that helps teachers call on students equitably.
 This file describes *what* we build. `CLAUDE.md` describes *how* we work.
 
-> Status: draft — sections marked _TBD_ will be filled in as we decide them.
+> Status: **Phase 1 spec — agreed 2026-12-01.** Changes go through the teacher first.
 
 ## Goals
 - **Main objective: a "Hello, World!" of the workflow.** Prove out the full
