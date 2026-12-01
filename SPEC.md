@@ -41,7 +41,12 @@ This file describes *what* we build. `CLAUDE.md` describes *how* we work.
   so a teacher's classes follow them to any computer.
 - **Sign-in:** teachers sign in with their school **Google** account. Only
   `@orangeusd.org` accounts are allowed; anyone else is turned away, and
-  signed-out visitors see no data. The server enforces this, not just the page.
+  signed-out visitors see no data. The server enforces this, not just the page:
+  it requires a Google sign-in with a verified `@orangeusd.org` email and
+  refuses if the email is missing or unverified.
+  Phase 1 uses Spacefast's built-in ("managed") Google sign-in, so no Google
+  Cloud setup is needed yet; Phase 2 switches to our own Google client for
+  Classroom access.
 - **Each teacher sees only their own classes.** The server checks the signed-in
   teacher on every read and write; this is not automatic, so we build and test it.
 - **Editing classes:** teachers can add, remove and edit student names in a
