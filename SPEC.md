@@ -18,15 +18,22 @@ This file describes *what* we build. `CLAUDE.md` describes *how* we work.
 - **"Up next" display (optional):** shows who will be picked next.
   A **toggle** on the page turns it on and off.
 
-### Open questions
-- What happens when the list runs out (start a new shuffle automatically, or wait
-  for the teacher)?
-- How does the teacher skip an absent student, or put a student back?
-- Should a class's progress be remembered if the page is closed or refreshed?
+- **When the list runs out**, the app automatically reshuffles and starts a new
+  round. The last student picked should not be first in the new round.
+- **Absent or not-ready students:** the teacher simply skips them by picking
+  again. No special skip feature; a skipped student counts as picked.
+- **Progress is remembered** per class: closing or refreshing the page continues
+  where the class left off, so fairness carries across days.
 
 ## Rosters and student data
-_TBD_ — where student names are stored (teacher's device, cloud database, etc.)
-and who can see them.
+- Teachers can add a class roster by:
+  - **Typing or pasting** names, one per line.
+  - **Uploading a CSV** file (e.g. exported from a gradebook).
+  - **Possibly, later:** pulling the roster from **Google Classroom**. This needs
+    Google sign-in and affects the tech stack and privacy, so it is not in v1
+    unless we decide otherwise.
+- _TBD:_ where rosters and progress are stored (this browser only, or a cloud
+  account so they follow the teacher between computers) and who can see them.
 
 ## Classroom requirements
 - The app will be used live in class, often projected: large, high-contrast,
