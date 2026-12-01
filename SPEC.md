@@ -38,7 +38,9 @@ This file describes *what* we build. `CLAUDE.md` describes *how* we work.
     Spacefast sign-in; Google may need to review the app.
 - **Storage:** rosters and pick progress are saved in the app's cloud database,
   so a teacher's classes follow them to any computer.
-- **Sign-in:** teachers sign in with **Google**. Signed-out visitors see no data.
+- **Sign-in:** teachers sign in with their school **Google** account. Only
+  `@orangeusd.org` accounts are allowed; anyone else is turned away, and
+  signed-out visitors see no data. The server enforces this, not just the page.
 - **Each teacher sees only their own classes.** The server checks the signed-in
   teacher on every read and write; this is not automatic, so we build and test it.
 - Store only what's needed: student names grouped by class, plus pick progress.
@@ -76,6 +78,6 @@ This file describes *what* we build. `CLAUDE.md` describes *how* we work.
 
 ## Out of scope (for now)
 - Grading, attendance, or tracking how students answered.
-- Student logins — only teachers use the app.
+- Student logins — only teachers (`@orangeusd.org` Google accounts) use the app.
 - A special skip/absent feature — the teacher just picks again.
 - Picking groups or teams.
