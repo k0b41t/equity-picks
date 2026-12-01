@@ -1,0 +1,13 @@
+{
+  "name": "equity-picks",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "@spacefast/zero": "0.10.0",
+    "preact": "10.29.8"
+  },
+  "devDependencies": {
+    "spacefast": "0.10.0",
+    "typescript": "^6.0.3"
+  }
+}

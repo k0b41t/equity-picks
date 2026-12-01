@@ -1,0 +1,6 @@
+# Local Spacefast settings and build output — never committed.
+.spacefast/
+node_modules/
+dist/
+# Secret settings (like the Google client secret) live here — never commit them.
+.env*
