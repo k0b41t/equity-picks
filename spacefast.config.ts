@@ -13,4 +13,15 @@ export default defineConfig({
     // Shared page layout (header, sign-in area) wrapped around every page.
     client: "client/index.tsx",
   },
+  // App sign-in: Google only, through Spacefast's own Google app ("managed").
+  // Who may actually use the app (@orangeusd.org only) is checked by our
+  // server code in server/access.ts, not here.
+  users: {
+    enabled: true,
+    providers: {
+      google: { mode: "managed" },
+      gravatar: { enabled: false },
+      spacefast: { enabled: false },
+    },
+  },
 });
