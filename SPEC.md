@@ -35,7 +35,8 @@ This file describes *what* we build. `CLAUDE.md` describes *how* we work.
     showing the expected format.
   - **Importing from Google Classroom** — planned for Phase 2 (see Roadmap).
     Needs our own Google Cloud app with Classroom roster permission, connected to
-    Spacefast sign-in; Google may need to review the app.
+    Spacefast sign-in; Google may need to review the app. Only student names are
+    kept from Classroom — no Google or school IDs.
 - **Storage:** rosters and pick progress are saved in the app's cloud database,
   so a teacher's classes follow them to any computer.
 - **Sign-in:** teachers sign in with their school **Google** account. Only
@@ -43,9 +44,11 @@ This file describes *what* we build. `CLAUDE.md` describes *how* we work.
   signed-out visitors see no data. The server enforces this, not just the page.
 - **Each teacher sees only their own classes.** The server checks the signed-in
   teacher on every read and write; this is not automatic, so we build and test it.
-- Store only what's needed: student names grouped by class, plus pick progress.
-- Before real student names go in, confirm whether the district needs to approve
-  tools that store student data.
+- **Editing classes:** teachers can add, remove and edit student names in a
+  class, rename a class, and delete a class.
+- **Names only, never IDs.** Student names and student IDs must never be in the
+  same list or database. The app stores only names (grouped by class) plus pick
+  progress. CSV import reads names only, and the CSV template has no ID column.
 
 ## Classroom requirements
 - The app will be used live in class, often projected: large, high-contrast,
