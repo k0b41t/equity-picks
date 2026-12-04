@@ -268,26 +268,63 @@ function AddStudents(props: { classId: string; studentCount: number }) {
   );
 }
 
-// One student in the list: edit the name in place, or remove them.
+// One student in the list. Normally it just shows their name with "Edit" and
+// "Remove" buttons. "Edit" turns the name into a text box (for a typo, or a
+// student who goes by a different name), with "Save" and "Cancel".
+// Enter saves; Escape cancels.
 function StudentRow(props: { id: string; name: string }) {
   const session = useSession();
   const renameStudent = api.useMutation("renameStudent");
   const removeStudent = api.useMutation("removeStudent");
+  const [editing, setEditing] = useState(false);
   const [name, setName] = useState(props.name);
   const [confirming, setConfirming] = useState(false);
+  const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
-  useEffect(() => setName(props.name), [props.name]);
+  useEffect(() => setName(props.name), [props.name]); // follow changes from elsewhere
 
   const inputId = `student-${props.id}`;
+  const editId = `edit-${props.id}`;
   const changed = name.trim() !== props.name;
 
-  async function rename(event: Event) {
+  // Opening the editor puts the cursor in the box with the name selected,
+  // so the teacher can just start typing.
+  useEffect(() => {
+    if (!editing) return;
+    const box = document.getElementById(inputId) as HTMLInputElement | null;
+    box?.focus();
+    box?.select();
+  }, [editing]);
+
+  function startEditing() {
+    setName(props.name);
+    setError("");
+    setConfirming(false);
+    setEditing(true);
+  }
+
+  // Closing the editor puts focus back on this student's Edit button,
+  // so keyboard users don't lose their place in the list.
+  function stopEditing() {
+    setName(props.name);
+    setError("");
+    setEditing(false);
+    setTimeout(() => document.getElementById(editId)?.focus(), 0);
+  }
+
+  async function save(event: Event) {
     event.preventDefault();
+    if (!changed) return stopEditing(); // nothing to save
+    setBusy(true);
     setError("");
     try {
       await renameStudent({ session, studentId: props.id, name });
+      setEditing(false);
+      setTimeout(() => document.getElementById(editId)?.focus(), 0);
     } catch (e) {
-      setError(errorMessage(e));
+      setError(errorMessage(e)); // e.g. too long, or looks like an ID number
+    } finally {
+      setBusy(false);
     }
   }
 
@@ -301,23 +338,40 @@ function StudentRow(props: { id: string; name: string }) {
     }
   }
 
+  if (editing) {
+    return (
+      <li class="is-editing">
+        <form onSubmit={save}>
+          <label for={inputId} class="ep-sr">
+            New name for {props.name}
+          </label>
+          <TextInput
+            id={inputId}
+            value={name}
+            maxLength={60}
+            required
+            onInput={(e) => setName(e.currentTarget.value)}
+            onKeyDown={(e) => {
+              if (e.key === "Escape") stopEditing();
+            }}
+          />
+          <Button type="submit" variant="primary" disabled={busy || name.trim() === ""}>
+            {busy ? "Saving…" : "Save"}
+          </Button>
+          <Button onClick={stopEditing}>Cancel</Button>
+        </form>
+        {error && <Message tone="error">{error}</Message>}
+      </li>
+    );
+  }
+
   return (
     <li>
-      <form onSubmit={rename}>
-        <label for={inputId} class="sr-only">
-          Name of {props.name}
-        </label>
-        <TextInput
-          id={inputId}
-          value={name}
-          maxLength={60}
-                    onInput={(e) => setName(e.currentTarget.value)}
-        />
-        {changed && (
-          <Button type="submit" variant="primary">
-            Save
-          </Button>
-        )}
+      <div class="ep-student">
+        <span class="ep-student-name">{props.name}</span>
+        <Button id={editId} onClick={startEditing} aria-label={`Edit ${props.name}`}>
+          Edit
+        </Button>
         {/* Removing takes two clicks, so a slip of the finger can't do it. */}
         {confirming ? (
           <>
@@ -327,11 +381,11 @@ function StudentRow(props: { id: string; name: string }) {
             <Button onClick={() => setConfirming(false)}>Cancel</Button>
           </>
         ) : (
-          <Button onClick={() => setConfirming(true)} aria-label={`Remove ${props.name}`}>
+          <Button variant="danger" onClick={() => setConfirming(true)} aria-label={`Remove ${props.name}`}>
             Remove
           </Button>
         )}
-      </form>
+      </div>
       {error && <Message tone="error">{error}</Message>}
     </li>
   );

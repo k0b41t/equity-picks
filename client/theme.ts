@@ -202,9 +202,11 @@ select.ep-input{cursor:pointer}
 /* One student in the list: their name, then Save / Remove. */
 .ep-students{list-style:none;padding:0;display:flex;flex-direction:column}
 .ep-students li{display:flex;flex-direction:column;gap:8px;padding:8px 0;border-bottom:1.5px solid var(--line)}
-.ep-students form{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
-.ep-students .ep-input{flex:1;min-width:12rem;background:none;border-color:transparent;font-family:var(--serif);font-size:24px;padding:6px 10px}
-.ep-students .ep-input:hover,.ep-students .ep-input:focus{background:#fff;border-color:var(--night)}
+.ep-students form,.ep-student{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+.ep-student-name{flex:1;min-width:12rem;font-family:var(--serif);font-size:24px;padding:6px 0;overflow-wrap:anywhere}
+/* While editing: the name becomes a white box with a heavy outline. */
+.ep-students li.is-editing{background:rgba(255,255,255,.5);margin:0 -12px;padding:10px 12px;border-radius:10px}
+.ep-students .ep-input{flex:1;min-width:12rem;font-family:var(--serif);font-size:24px;padding:6px 12px}
 
 /* The CSV area. */
 .ep-csv{display:flex;flex-direction:column;gap:12px;border:2.5px dashed var(--line);border-radius:12px;padding:16px}
