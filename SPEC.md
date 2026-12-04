@@ -154,6 +154,16 @@ This file describes *what* we build. `CLAUDE.md` describes *how* we work.
   cards, oak drawer fronts with brass label holders). Its own fonts (Playfair
   Display, Courier Prime). Only the stamp's soft glow moves, and it stops with
   "reduce motion".
+  **Jackpot!** (2026-12-04): the loud theme. A game show grand finale on the
+  Pick screen (the teacher's own cartoon stage image,
+  `backgrounds/jackpot.webp`, ~290 KB, plus two slowly sweeping spotlights):
+  the name on a marquee sign whose bulbs chase around it, a podium-nameplate
+  "then", a red buzzer Pick button on a turning prize wheel, and a strand of
+  party-colored bulbs as the tally. Each pick sets off fireworks, confetti
+  and a gold ring from the buzzer (the pick-effects layer above). The Classes
+  screen is backstage (sunburst wall, contestant entry cards, prize tiles).
+  Its own fonts (Bungee, Lilita One). Nothing blinks; "reduce motion" stops
+  all movement.
 - **Decorations:** Snowfall, Twinkling lights, Falling leaves (more on
   request); none ticked means no decorations. They sit behind everything on both screens, never
   cover the name or buttons, are hidden from screen readers, never flash

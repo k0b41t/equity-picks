@@ -18,6 +18,7 @@ import { DEFAULT_LOOK, type ThemeId } from "../../shared/looks";
 import { BLUEPRINT_CSS } from "./blueprint";
 import { CHALKBOARD_CSS } from "./chalkboard";
 import { COMIC_BOOK_CSS } from "./comic-book";
+import { JACKPOT_CSS } from "./jackpot";
 import { LEVEL_UP_CSS } from "./level-up";
 import { MIDNIGHT_LIBRARY_CSS } from "./midnight-library";
 import { NEON_COAST_CSS } from "./neon-coast";
@@ -35,6 +36,7 @@ const THEME_STYLES: Record<ThemeId, string> = {
   blueprint: BLUEPRINT_CSS,
   "neon-coast": NEON_COAST_CSS,
   "midnight-library": MIDNIGHT_LIBRARY_CSS,
+  jackpot: JACKPOT_CSS,
 };
 
 // The base stylesheet plus every theme's extra CSS, added to every page by

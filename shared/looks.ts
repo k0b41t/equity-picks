@@ -14,6 +14,7 @@ export const THEMES = [
   { id: "blueprint", name: "Blueprint" },
   { id: "neon-coast", name: "Neon Coast" },
   { id: "midnight-library", name: "Midnight Library" },
+  { id: "jackpot", name: "Jackpot!" },
 ] as const;
 
 // Decorations can be stacked: a teacher picks any number of these (or none).
