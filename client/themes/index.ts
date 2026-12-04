@@ -17,11 +17,13 @@
 import { DEFAULT_LOOK, type ThemeId } from "../../shared/looks";
 import { DAYLIGHT_CSS } from "./daylight";
 import { BASE_CSS } from "./roll-call";
+import { VAPORWAVE_CSS } from "./vaporwave";
 export { themeScope } from "./scope";
 
 // Each theme's extra CSS. Roll Call needs none: it IS the base.
 const THEME_STYLES: Record<ThemeId, string> = {
   "roll-call": "",
+  vaporwave: VAPORWAVE_CSS,
   daylight: DAYLIGHT_CSS,
 };
 

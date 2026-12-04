@@ -97,6 +97,10 @@ This file describes *what* we build. `CLAUDE.md` describes *how* we work.
 - **Themes:** each theme is a file in `client/themes/` that can restyle both
   moods (Pick stage, Classes paper): colors, fonts, shapes. **Roll Call** is
   the default. Planned: 4–5 themes, designed one at a time with the teacher.
+  **Vaporwave** (2026-12-04): a neon night city on the Pick screen (synthwave
+  sun, rolling grid floor, scanlines, neon-sign names) and a pastel
+  retro-computer desktop on the Classes screen; its own fonts (Tilt Neon,
+  Monoton, VT323), downloaded only when the theme is in use.
   **Daylight** is a temporary test theme (the stage in light gold) to prove
   the switching works.
 - **Decorations:** Snowfall, Twinkling lights, Falling leaves (more on
