@@ -27,7 +27,7 @@ async function findRow(db: ReadLooksDb, teacherId: string): Promise<LookRow | nu
   return rows[0] ?? null;
 }
 
-// The teacher's look, or the default (Roll Call, no decorations) if they've
+// The teacher's look, or the default (ELMO, no decorations) if they've
 // never chosen one.
 export async function getLook(db: ReadLooksDb, teacherId: string): Promise<Look> {
   return cleanLook(await findRow(db, teacherId));

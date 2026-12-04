@@ -65,7 +65,11 @@ This file describes *what* we build. `CLAUDE.md` describes *how* we work.
   same list or database. The app stores only names (grouped by class) plus pick
   progress. CSV import reads names only, and the CSV template has no ID column.
 
-## Look and feel — "Roll Call" (agreed 2026-12-03)
+## Look and feel — "ELMO" (agreed 2026-12-03)
+- **Name:** shown as **ELMO** in the Look menu to match the school's ELMO
+  branding (renamed from "Roll Call" on 2026-12-04). Its id is still
+  `roll-call` and its file `client/themes/roll-call.ts`, so saved looks keep
+  working.
 - **Colors:** only El Modena's four brand colors — Dark Maroon `#4b0d13`,
   Maroon `#ac1f2c`, Gold `#fdb22d`, Light Gold `#feeac7`. No logos or mascot
   art; the look comes from color and type alone.
@@ -111,8 +115,8 @@ This file describes *what* we build. `CLAUDE.md` describes *how* we work.
   flashes more than 3 times a second, doesn't play when the page first opens,
   and is hidden when "reduce motion" is on.
 - **Themes:** each theme is a file in `client/themes/` that can restyle both
-  moods (Pick stage, Classes paper): colors, fonts, shapes. **Roll Call** is
-  the default. Planned: 4–5 themes, designed one at a time with the teacher.
+  moods (Pick stage, Classes paper): colors, fonts, shapes. **ELMO** (id `roll-call`)
+  is the default. Planned: 4–5 themes, designed one at a time with the teacher.
   **Vaporwave** (2026-12-04): a neon night city on the Pick screen (synthwave
   sun, rolling grid floor, scanlines, neon-sign names) and a pastel
   retro-computer desktop on the Classes screen; its own fonts (Tilt Neon,

@@ -1,8 +1,9 @@
-// client/themes/roll-call.ts — the "Roll Call" look: the app's base stylesheet.
+// client/themes/roll-call.ts — the "ELMO" look (first called "Roll Call", so
+// its id and file name are still roll-call): the app's base stylesheet.
 //
 // Everything visual lives here as plain CSS, so the colors, fonts and screens
 // can be changed without touching the app's logic. client/index.tsx adds this
-// stylesheet to every page. Roll Call is the default theme; every other theme
+// stylesheet to every page. ELMO is the default theme; every other theme
 // (see client/themes/index.ts) is a short file that only changes the named
 // color slots (--hi, --coin, --mark-done, ...) and anything else it wants,
 // on top of this one.

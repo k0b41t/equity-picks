@@ -6,7 +6,7 @@
 // (client/themes/ or client/decorations.tsx).
 
 export const THEMES = [
-  { id: "roll-call", name: "Roll Call" },
+  { id: "roll-call", name: "ELMO" }, // shown as "ELMO" (was "Roll Call"); the id stays, saved looks use it
   { id: "vaporwave", name: "Vaporwave" },
   { id: "chalkboard", name: "Chalkboard" },
   { id: "comic-book", name: "Comic Book" },
