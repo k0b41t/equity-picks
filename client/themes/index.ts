@@ -16,7 +16,6 @@
 // THEME_STYLES below.
 import { DEFAULT_LOOK, type ThemeId } from "../../shared/looks";
 import { CHALKBOARD_CSS } from "./chalkboard";
-import { DAYLIGHT_CSS } from "./daylight";
 import { BASE_CSS } from "./roll-call";
 import { VAPORWAVE_CSS } from "./vaporwave";
 export { themeScope } from "./scope";
@@ -26,7 +25,6 @@ const THEME_STYLES: Record<ThemeId, string> = {
   "roll-call": "",
   vaporwave: VAPORWAVE_CSS,
   chalkboard: CHALKBOARD_CSS,
-  daylight: DAYLIGHT_CSS,
 };
 
 // The base stylesheet plus every theme's extra CSS, added to every page by

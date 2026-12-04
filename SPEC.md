@@ -110,8 +110,6 @@ This file describes *what* we build. `CLAUDE.md` describes *how* we work.
   tray on the Pick screen (chalk-written names, a tally counted in fives with
   a slash) and a cork bulletin board of pinned index cards on the Classes
   screen; its own fonts (Kalam, Fredericka the Great).
-  **Daylight** is a temporary test theme (the stage in light gold) to prove
-  the switching works.
 - **Decorations:** Snowfall, Twinkling lights, Falling leaves (more on
   request); none ticked means no decorations. They sit behind everything on both screens, never
   cover the name or buttons, are hidden from screen readers, never flash
