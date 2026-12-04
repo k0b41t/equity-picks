@@ -15,16 +15,14 @@
 // server accepts it), write client/themes/its-id.ts, and list it in
 // THEME_STYLES below.
 import { DEFAULT_LOOK, type ThemeId } from "../../shared/looks";
+import { DAYLIGHT_CSS } from "./daylight";
 import { BASE_CSS } from "./roll-call";
-
-// The CSS selector that limits a rule to one theme.
-export function themeScope(id: ThemeId): string {
-  return `:root[data-ep-theme="${id}"]`;
-}
+export { themeScope } from "./scope";
 
 // Each theme's extra CSS. Roll Call needs none: it IS the base.
-const THEME_STYLES: Partial<Record<ThemeId, string>> = {
+const THEME_STYLES: Record<ThemeId, string> = {
   "roll-call": "",
+  daylight: DAYLIGHT_CSS,
 };
 
 // The base stylesheet plus every theme's extra CSS, added to every page by
@@ -34,5 +32,5 @@ export const ALL_THEME_CSS = BASE_CSS + Object.values(THEME_STYLES).join("\n");
 
 // Switches the page to a theme.
 export function applyTheme(id: ThemeId) {
-  document.documentElement.dataset.epTheme = THEME_STYLES[id] === undefined ? DEFAULT_LOOK.theme : id;
+  document.documentElement.dataset.epTheme = id in THEME_STYLES ? id : DEFAULT_LOOK.theme;
 }
