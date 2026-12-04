@@ -1,7 +1,7 @@
 // client/ClassManager.tsx — the "Classes" screen.
 //
 // Lets a teacher:
-//   - make a new class (name + student names, one per line),
+//   - make a new class (name + student names, one per line or from a CSV),
 //   - rename or delete a class,
 //   - add, rename, or remove students.
 // Everything is saved on the server right away. The server double-checks
@@ -10,6 +10,7 @@
 import { useEffect, useState } from "preact/hooks";
 import { MAX_STUDENTS_PER_CLASS, parseNameList } from "../shared/roster";
 import { api, errorMessage } from "./api";
+import { CsvImport, appendNames } from "./CsvImport";
 import { Button, Field, Message, Panel, SelectBox, TextArea, TextInput } from "./ui";
 
 // "new" means the "New class" form is showing instead of an existing class.
@@ -106,6 +107,7 @@ function NewClassForm(props: { onCreated: (id: string) => void }) {
             onInput={(e) => setNamesText(e.currentTarget.value)}
           />
         </Field>
+        <CsvImport id="new-class-csv" onNames={(found) => setNamesText(appendNames(namesText, found))} />
         <p class="text-lg" aria-live="polite">
           {names.length} {names.length === 1 ? "student" : "students"}
           {names.length > MAX_STUDENTS_PER_CLASS && ` — that's more than the ${MAX_STUDENTS_PER_CLASS} allowed`}
@@ -227,6 +229,7 @@ function AddStudents(props: { classId: string; studentCount: number }) {
             }}
           />
         </Field>
+        <CsvImport id="add-csv" onNames={(found) => setText(appendNames(text, found))} />
         <div class="flex flex-wrap items-center gap-3">
           <Button type="submit" variant="primary" disabled={names.length === 0}>
             Add {names.length || ""} {names.length === 1 ? "student" : "students"}
