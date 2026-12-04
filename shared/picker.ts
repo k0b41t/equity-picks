@@ -105,19 +105,3 @@ export function removeFromRound(state: PickState, removedId: string): PickState 
     selected: state.selected === removedId ? null : state.selected,
   };
 }
-
-// Saved progress is stored in the database as text. These two functions turn
-// the queue into text and back. Anything unreadable becomes an empty queue
-// (the next pick then simply starts a fresh round).
-export function queueToText(queue: readonly string[]): string {
-  return JSON.stringify(queue);
-}
-
-export function queueFromText(text: string | null | undefined): string[] {
-  try {
-    const parsed: unknown = JSON.parse(text ?? "[]");
-    return Array.isArray(parsed) ? parsed.filter((id): id is string => typeof id === "string") : [];
-  } catch {
-    return [];
-  }
-}

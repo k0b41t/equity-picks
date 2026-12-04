@@ -6,8 +6,6 @@ import {
   addToRound,
   newRound,
   pickNext,
-  queueFromText,
-  queueToText,
   removeFromRound,
   shuffle,
   type PickState,
@@ -124,12 +122,4 @@ test("a student added mid-round gets a turn in the current round", () => {
     rest.sort(),
     ids.filter((id) => !alreadyPicked.includes(id)).concat("E").sort(),
   );
-});
-
-test("saved queues survive the trip to text and back; bad text is ignored", () => {
-  assert.deepEqual(queueFromText(queueToText(["A", "B"])), ["A", "B"]);
-  assert.deepEqual(queueFromText("not json"), []);
-  assert.deepEqual(queueFromText(null), []);
-  assert.deepEqual(queueFromText('{"a":1}'), []);
-  assert.deepEqual(queueFromText('["A", 5, "B"]'), ["A", "B"]);
 });
