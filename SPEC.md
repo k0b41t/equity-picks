@@ -98,8 +98,8 @@ This file describes *what* we build. `CLAUDE.md` describes *how* we work.
   the default. Planned: 4–5 themes, designed one at a time with the teacher.
   **Daylight** is a temporary test theme (the stage in light gold) to prove
   the switching works.
-- **Decorations:** None, Snowfall, Twinkling lights, Falling leaves, Light
-  glints (more on request). They sit behind everything on both screens, never
+- **Decorations:** None, Snowfall, Twinkling lights, Falling leaves (more on
+  request). They sit behind everything on both screens, never
   cover the name or buttons, are hidden from screen readers, never flash
   (every cycle 2 s or longer), use at most about 40 moving pieces, take their
   colors from the theme, and hold still when "reduce motion" is on. No

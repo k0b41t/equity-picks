@@ -67,9 +67,9 @@ test("made-up themes or decorations are refused and nothing is saved", async () 
 
 test("one teacher's look never changes another's", async () => {
   const { db } = fakeDb();
-  await looks.setLook(db, ALICE, { theme: "daylight", decoration: "light-glints" });
+  await looks.setLook(db, ALICE, { theme: "daylight", decoration: "twinkle-lights" });
   await looks.setLook(db, BOB, { theme: "roll-call", decoration: "snowfall" });
-  assert.deepEqual(await looks.getLook(db, ALICE), { theme: "daylight", decoration: "light-glints" });
+  assert.deepEqual(await looks.getLook(db, ALICE), { theme: "daylight", decoration: "twinkle-lights" });
   assert.deepEqual(await looks.getLook(db, BOB), { theme: "roll-call", decoration: "snowfall" });
 });
 

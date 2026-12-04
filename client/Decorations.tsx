@@ -1,9 +1,9 @@
 // client/Decorations.tsx — the fun moving decorations behind the screen:
-// snowfall, twinkling lights, falling leaves and light glints.
+// snowfall, twinkling lights and falling leaves.
 //
 // HOW IT WORKS
 // - <Decorations kind="snowfall" /> draws a full-window layer of small pieces
-//   (flakes, bulbs, leaves, bands of light). Each piece gets its own random
+//   (flakes, bulbs, leaves). Each piece gets its own random
 //   place, size, speed and color, stored as CSS variables (--x, --size, ...);
 //   the CSS at the bottom of this file does all the moving.
 // - The layer sits BEHIND everything (z-index -1): it never covers the name
@@ -106,38 +106,10 @@ function makeFallingLeaves(rand: () => number): Piece[] {
   }));
 }
 
-// Light glints: a few wide, faint bands of light sweeping slowly across,
-// plus soft glows that drift and gently brighten. A sheen, never a flash.
-function makeLightGlints(rand: () => number): Piece[] {
-  const bands = Array.from({ length: 3 }, (_, i) => ({
-    cls: "ep-band",
-    vars: {
-      "--duration": `${11 + i * 3}s`,
-      "--delay": `${-i * 5 - rand() * 3}s`,
-      "--color": i === 1 ? "var(--deco-2)" : "var(--deco-1)",
-    },
-  }));
-  const glows = Array.from({ length: 7 }, () => ({
-    cls: "ep-glow",
-    vars: {
-      "--x": `${rand() * 100}vw`,
-      "--y": `${rand() * 100}vh`,
-      "--size": `${180 + rand() * 220}px`,
-      "--color": rand() < 0.5 ? "var(--deco-1)" : "var(--deco-2)",
-      "--drift-x": `${-60 + rand() * 120}px`,
-      "--drift-y": `${-40 + rand() * 80}px`,
-      "--duration": `${8 + rand() * 8}s`,
-      "--delay": `${-rand() * 10}s`,
-    },
-  }));
-  return [...bands, ...glows];
-}
-
 const MAKERS: Record<Exclude<DecorationId, "none">, (rand: () => number) => Piece[]> = {
   snowfall: makeSnowfall,
   "twinkle-lights": makeTwinkleLights,
   "falling-leaves": makeFallingLeaves,
-  "light-glints": makeLightGlints,
 };
 
 export function Decorations(props: { kind: DecorationId }) {
@@ -201,22 +173,8 @@ export const DECORATIONS_CSS = String.raw`
   animation:ep-turn var(--spin-duration) ease-in-out var(--delay) infinite alternate}
 @keyframes ep-turn{from{transform:rotate(-35deg)}to{transform:rotate(35deg)}}
 
-/* Light glints: wide soft bands sweeping across, and drifting glows. */
-.ep-band{top:-50vh;left:0;width:40vw;height:200vh;opacity:.16;
-  background:linear-gradient(90deg,transparent,var(--color) 40%,var(--color) 60%,transparent);
-  --from:calc(-40vw - 45vh);--to:calc(100vw + 45vh);
-  transform:translateX(var(--from)) rotate(24deg);
-  animation:ep-sweep var(--duration) ease-in-out var(--delay) infinite}
-@keyframes ep-sweep{0%{transform:translateX(var(--from)) rotate(24deg)}60%,100%{transform:translateX(var(--to)) rotate(24deg)}}
-.ep-glow{left:var(--x);top:var(--y);width:var(--size);height:var(--size);margin:calc(var(--size) / -2) 0 0 calc(var(--size) / -2);
-  border-radius:50%;background:radial-gradient(closest-side,var(--color),transparent);opacity:.14;
-  animation:ep-drift var(--duration) ease-in-out var(--delay) infinite alternate}
-@keyframes ep-drift{from{opacity:.08;transform:translate(0,0)}to{opacity:.22;transform:translate(var(--drift-x),var(--drift-y))}}
-
-/* "Reduce motion": everything holds still where it is. Bands rest at the
-   left edge as a faint sheen. */
+/* "Reduce motion": everything holds still where it is. */
 @media (prefers-reduced-motion:reduce){
   .ep-decor > *,.ep-leaf::before{animation:none !important}
-  .ep-band{transform:translateX(-10vw) rotate(24deg)}
 }
 `;
