@@ -172,6 +172,9 @@ ${t} .ep-classlist button{border-bottom-color:rgba(43,11,79,.2)}
 ${t} .ep-classlist button[aria-current]{border-radius:0;background:linear-gradient(90deg,#7b2ff7,#ff3cac);color:#fff}
 ${t} .ep-classlist button[aria-current] span{color:#fff}
 ${t} .ep-addclass{border-radius:6px;font-family:var(--term);font-size:24px;font-weight:400;letter-spacing:.06em;text-transform:uppercase;background:rgba(255,255,255,.5)}
+/* "New class" while it's the one being shown: same look as a chosen class. */
+${t} .ep-addclass[aria-current]{border-style:solid;border-color:var(--vw-ink);background:linear-gradient(90deg,#7b2ff7,#ff3cac);color:#fff;
+  box-shadow:6px 6px 0 rgba(43,11,79,.85)}
 
 /* Each section is a window: a gradient title bar (the heading) with three
    little window buttons, on a light body with a hard shadow. */
