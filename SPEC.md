@@ -85,6 +85,30 @@ This file describes *what* we build. `CLAUDE.md` describes *how* we work.
   half a second before settling. Screen readers hear only the final name, and
   the effect is skipped when the computer's "reduce motion" setting is on.
 
+## Themes and decorations (agreed 2026-12-04)
+- **Two small buttons at the top right** (signed in): a **Look** menu and a
+  **Decorations on/off** switch.
+- **Look menu:** pick a **theme** and a **decoration**. A choice applies at
+  once and is saved to the teacher's account, so it follows them to any
+  computer. Stored per teacher in the `looks` table: email, theme, decoration
+  (no student data). The server accepts only names from the built-in lists,
+  and a teacher can read and change only their own look.
+- **Themes:** each theme is a file in `client/themes/` that can restyle both
+  moods (Pick stage, Classes paper): colors, fonts, shapes. **Roll Call** is
+  the default. Planned: 4–5 themes, designed one at a time with the teacher.
+  **Daylight** is a temporary test theme (the stage in light gold) to prove
+  the switching works.
+- **Decorations:** None, Snowfall, Twinkling lights, Falling leaves, Light
+  glints (more on request). They sit behind everything on both screens, never
+  cover the name or buttons, are hidden from screen readers, never flash
+  (every cycle 2 s or longer), use at most about 40 moving pieces, take their
+  colors from the theme, and hold still when "reduce motion" is on. No
+  on/off dates: the teacher picks one and it stays.
+- **Decorations on/off switch:** turns decorations off on this computer only
+  (remembered on the device, like Omega Assessment's). Hidden when the
+  decoration is None.
+- **Sign-in page:** shows the look this computer showed last.
+
 ## Classroom requirements
 - The app will be used live in class, often projected: large, high-contrast,
   readable text (nothing smaller than 12pt), usable without a mouse where possible.
