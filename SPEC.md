@@ -106,6 +106,10 @@ This file describes *what* we build. `CLAUDE.md` describes *how* we work.
   sun, rolling grid floor, scanlines, neon-sign names) and a pastel
   retro-computer desktop on the Classes screen; its own fonts (Tilt Neon,
   Monoton, VT323), downloaded only when the theme is in use.
+  **Chalkboard** (2026-12-04): a slate board in a wooden frame with a chalk
+  tray on the Pick screen (chalk-written names, a tally counted in fives with
+  a slash) and a cork bulletin board of pinned index cards on the Classes
+  screen; its own fonts (Kalam, Fredericka the Great).
   **Daylight** is a temporary test theme (the stage in light gold) to prove
   the switching works.
 - **Decorations:** Snowfall, Twinkling lights, Falling leaves (more on

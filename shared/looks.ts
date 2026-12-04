@@ -8,6 +8,7 @@
 export const THEMES = [
   { id: "roll-call", name: "Roll Call" },
   { id: "vaporwave", name: "Vaporwave" },
+  { id: "chalkboard", name: "Chalkboard" },
   { id: "daylight", name: "Daylight (test)" },
 ] as const;
 
