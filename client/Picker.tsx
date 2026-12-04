@@ -12,6 +12,7 @@
 // The look of every piece here lives in client/theme.ts (the "ep-…" classes).
 import { useEffect, useRef, useState } from "preact/hooks";
 import { api, errorMessage } from "./api";
+import { RevealName } from "./RevealName";
 import { useSession } from "./session";
 import { Button, Message, cx, useRemembered } from "./ui";
 
@@ -151,7 +152,7 @@ function PickPanel(props: { classId: string; onManageClasses: () => void }) {
           Now calling
         </h2>
         <p aria-live="polite" aria-atomic="true" class={cx("ep-name", view.selected && nameSize(view.selected))}>
-          {view.selected ?? <span class="ep-waiting">Press Pick to start.</span>}
+          {view.selected ? <RevealName name={view.selected} /> : <span class="ep-waiting">Press Pick to start.</span>}
         </p>
         {showUpNext && view.upNext && (
           <p class="ep-then">
