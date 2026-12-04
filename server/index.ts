@@ -1,7 +1,8 @@
 // server/index.ts — the server side of Equity Picks.
 //
 // Spacefast Zero runs this code on its servers. It declares:
-//   - schema:    the database tables (classes and student names — nothing else)
+//   - schema:    the database tables (classes, student names, and each
+//                teacher's look — nothing else)
 //   - actions:   signIn, which checks a Google sign-in and hands out a pass
 //   - queries:   reads the page can ask for
 //   - mutations: changes the page can ask for
@@ -28,6 +29,7 @@ import {
 
 import { requireTeacher, signer, teacherFromSession, type Session } from "./access";
 import * as classroom from "./classroom";
+import * as looks from "./looks";
 import { SIGN_IN_PROBLEMS, checkGoogleIdToken } from "./google";
 import { makeSession } from "./session";
 
@@ -51,6 +53,14 @@ export default capsule({
       place: number().default(0), // their place in this round's shuffled order
       done: boolean().default(false), // true once picked this round
     }).index("by_class", ["classId"]),
+
+    // One row per teacher: the theme and decoration they chose in the Look
+    // menu (see shared/looks.ts). No student data.
+    looks: table({
+      owner: userId(), // the teacher
+      theme: string(), // e.g. "roll-call"
+      decoration: string(), // e.g. "snowfall" or "none"
+    }).index("by_owner", ["owner"]),
   },
 
   actions: {
@@ -86,6 +96,11 @@ export default capsule({
     classView: query(async (ctx, session: Session | null, classId: string) =>
       classroom.findClassView(ctx.db, await requireTeacher(ctx, session), classId),
     ),
+
+    // The teacher's chosen theme and decoration (defaults if never chosen).
+    myLook: query(async (ctx, session: Session | null) =>
+      looks.getLook(ctx.db, await requireTeacher(ctx, session)),
+    ),
   },
 
   // Every change carries the teacher's pass as `session`.
@@ -111,6 +126,10 @@ export default capsule({
     // Picks the next student in a class and saves the progress.
     pick: mutation(async (ctx, input: { session: Session; classId: string }) =>
       classroom.pick(ctx.db, await requireTeacher(ctx, input?.session), input?.classId),
+    ),
+    // Saves the teacher's theme and decoration from the Look menu.
+    setLook: mutation(async (ctx, input: { session: Session; theme: string; decoration: string }) =>
+      looks.setLook(ctx.db, await requireTeacher(ctx, input?.session), input),
     ),
   },
 

@@ -90,7 +90,7 @@ This file describes *what* we build. `CLAUDE.md` describes *how* we work.
   **Decorations on/off** switch.
 - **Look menu:** pick a **theme** and a **decoration**. A choice applies at
   once and is saved to the teacher's account, so it follows them to any
-  computer. Stored per teacher in the `looks` table: email, theme, decoration
+  computer. Stored per teacher in the `looks` table: the teacher's ID, theme, decoration
   (no student data). The server accepts only names from the built-in lists,
   and a teacher can read and change only their own look.
 - **Themes:** each theme is a file in `client/themes/` that can restyle both
