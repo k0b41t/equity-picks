@@ -15,6 +15,7 @@
 // server accepts it), write client/themes/its-id.ts, and list it in
 // THEME_STYLES below.
 import { DEFAULT_LOOK, type ThemeId } from "../../shared/looks";
+import { BLUEPRINT_CSS } from "./blueprint";
 import { CHALKBOARD_CSS } from "./chalkboard";
 import { COMIC_BOOK_CSS } from "./comic-book";
 import { LEVEL_UP_CSS } from "./level-up";
@@ -29,6 +30,7 @@ const THEME_STYLES: Record<ThemeId, string> = {
   chalkboard: CHALKBOARD_CSS,
   "comic-book": COMIC_BOOK_CSS,
   "level-up": LEVEL_UP_CSS,
+  blueprint: BLUEPRINT_CSS,
 };
 
 // The base stylesheet plus every theme's extra CSS, added to every page by

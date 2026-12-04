@@ -121,6 +121,13 @@ This file describes *what* we build. `CLAUDE.md` describes *how* we work.
   bright character-select menu on the Classes screen; its own fonts
   (Orbitron, Press Start 2P). Original design, no references to any film or
   game.
+  **Blueprint** (2026-12-04): an architectural drawing on the Pick screen
+  (drafting grid, drawing border, title-block header, hand-lettered name with
+  a dimension line, a section-marker Pick button, a numbered scale-bar tally,
+  and faint drawings: center lines, an isometric cube with hidden lines, a
+  stenciled gear, a stencil template, a north arrow, a leader note) and a
+  drafting table of numbered sheets on the Classes screen; its own font
+  (Architects Daughter).
 - **Decorations:** Snowfall, Twinkling lights, Falling leaves (more on
   request); none ticked means no decorations. They sit behind everything on both screens, never
   cover the name or buttons, are hidden from screen readers, never flash
