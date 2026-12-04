@@ -168,6 +168,14 @@ This file describes *what* we build. `CLAUDE.md` describes *how* we work.
   screen is backstage (sunburst wall, contestant entry cards, prize tiles).
   Its own fonts (Bungee, Lilita One). Nothing blinks; "reduce motion" stops
   all movement.
+  **Lucky Reels** (2026-12-04, a student's idea): the front of a vintage
+  arcade slot machine, drawn in code (red quilted cabinet, marquee bulbs).
+  The name sits in a chrome reel window and spins in with the reels reveal
+  (above). The Pick button is the machine's lever (it pulls down while a pick
+  is on its way, never mid-click), "then" is a paper ticket, and the counts
+  are red LED displays. The Classes screen is an arcade game room. Arcade and
+  carnival only: no money, chips or betting. Its own font (Alfa Slab One),
+  plus Lilita One and VT323 shared with other themes.
 - **Decorations:** Snowfall, Twinkling lights, Falling leaves (more on
   request); none ticked means no decorations. They sit behind everything on both screens, never
   cover the name or buttons, are hidden from screen readers, never flash

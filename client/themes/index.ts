@@ -20,6 +20,7 @@ import { CHALKBOARD_CSS } from "./chalkboard";
 import { COMIC_BOOK_CSS } from "./comic-book";
 import { JACKPOT_CSS } from "./jackpot";
 import { LEVEL_UP_CSS } from "./level-up";
+import { LUCKY_REELS_CSS } from "./lucky-reels";
 import { MIDNIGHT_LIBRARY_CSS } from "./midnight-library";
 import { NEON_COAST_CSS } from "./neon-coast";
 import { BASE_CSS } from "./roll-call";
@@ -37,6 +38,7 @@ const THEME_STYLES: Record<ThemeId, string> = {
   "neon-coast": NEON_COAST_CSS,
   "midnight-library": MIDNIGHT_LIBRARY_CSS,
   jackpot: JACKPOT_CSS,
+  "lucky-reels": LUCKY_REELS_CSS,
 };
 
 // The base stylesheet plus every theme's extra CSS, added to every page by
