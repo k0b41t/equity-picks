@@ -61,6 +61,11 @@ export default capsule({
         email: ctx.auth.isSignedIn ? ctx.auth.email ?? null : null,
         allowed: check.allowed,
         reason: check.allowed ? null : check.reason,
+        // Sign-in details shown on the "Teachers only" screen, so a teacher who
+        // is wrongly turned away can tell us which check failed. Again, only
+        // about the person asking.
+        provider: ctx.auth.provider ?? null,
+        emailVerified: ctx.auth.isSignedIn ? ctx.auth.emailVerified ?? null : null,
       };
     }),
 

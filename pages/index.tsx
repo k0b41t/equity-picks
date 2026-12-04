@@ -18,6 +18,16 @@ type Me = {
   email: string | null;
   allowed: boolean;
   reason: "signed-out" | "not-google" | "no-email" | "wrong-domain" | null;
+  provider: string | null;
+  emailVerified: boolean | null;
+};
+
+// Plain-language versions of the server's reasons for turning someone away.
+const REASONS = {
+  "signed-out": "you are not signed in",
+  "not-google": "the sign-in did not come from Google",
+  "no-email": "Google did not confirm a verified email address",
+  "wrong-domain": `the email address is not an @${TEACHER_EMAIL_DOMAIN} address`,
 };
 
 export default function HomePage() {
@@ -45,6 +55,11 @@ export default function HomePage() {
           Equity Picks is only for Orange USD teachers. You're signed in as{" "}
           <strong>{me.email ?? me.displayName}</strong>. Please sign out and sign in with your{" "}
           <strong>@{TEACHER_EMAIL_DOMAIN}</strong> Google account.
+        </p>
+        {/* Details to report if you think this is a mistake. */}
+        <p class="mt-3 text-lg">
+          Why: {me.reason ? REASONS[me.reason] : "unknown"}. (Sign-in type: {me.provider ?? "none"}; email
+          verified: {me.emailVerified === null ? "not reported" : me.emailVerified ? "yes" : "no"}.)
         </p>
       </Alert>
     );
