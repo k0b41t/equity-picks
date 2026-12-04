@@ -40,8 +40,8 @@ This file describes *what* we build. `CLAUDE.md` describes *how* we work.
   - **Downloading a CSV template** — a button that gives teachers a sample file
     showing the expected format.
   - **Importing from Google Classroom** — planned for Phase 2 (see Roadmap).
-    Needs our own Google Cloud app with Classroom roster permission, connected to
-    Spacefast sign-in; Google may need to review the app. Only student names are
+    Needs Classroom roster permission added to our Google Cloud app; Google may
+    need to review the app. Only student names are
     kept from Classroom — no Google or school IDs.
 - **Storage:** rosters and pick progress are saved in the app's cloud database,
   so a teacher's classes follow them to any computer.
@@ -50,9 +50,13 @@ This file describes *what* we build. `CLAUDE.md` describes *how* we work.
   signed-out visitors see no data. The server enforces this, not just the page:
   it requires a Google sign-in with a verified `@orangeusd.org` email and
   refuses if the email is missing or unverified.
-  Phase 1 uses Spacefast's built-in ("managed") Google sign-in, so no Google
-  Cloud setup is needed yet; Phase 2 switches to our own Google client for
-  Classroom access.
+  Phase 1 uses **our own Google OAuth client** ("Sign in with Google" button).
+  The server checks Google's ID token with Google, requires our client ID, a
+  verified email and the `orangeusd.org` Workspace, then issues a signed
+  session pass (12 hours) that every request must carry. Spacefast's built-in
+  sign-in isn't used: it doesn't give the app a verified email, and its "Space
+  users" feature isn't available to our team. Teachers need no Spacefast
+  account. Phase 2 adds Classroom permission to the same Google project.
 - **Each teacher sees only their own classes.** The server checks the signed-in
   teacher on every read and write; this is not automatic, so we build and test it.
 - **Editing classes:** teachers can add, remove and edit student names in a
@@ -70,7 +74,9 @@ This file describes *what* we build. `CLAUDE.md` describes *how* we work.
 
 ## Tech stack
 - **Hosting and back end:** **Spacefast**, using its **Zero** runtime for the
-  database, server handlers, and Google sign-in (app accounts).
+  database and server handlers. Sign-in is our own Google OAuth client; the
+  session-signing key is the Spacefast secret variable
+  `EQUITY_PICKS_SESSION_SECRET` (never in the repo; changing it signs everyone out).
 - **Language and libraries (set by Zero):** TypeScript; the page is built with
   Preact components and Zero's built-in component kit; styling uses Tailwind
   classes. No extra build tools — Spacefast compiles everything on publish.
