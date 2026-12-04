@@ -9,6 +9,7 @@
 import type { ComponentChildren } from "preact";
 import { useEffect } from "preact/hooks";
 import { DECORATIONS_CSS } from "./Decorations";
+import { LOOK_MENU_CSS } from "./LookMenu";
 import { ALL_THEME_CSS } from "./themes";
 import { FAVICON_SVG } from "./themes/roll-call";
 
@@ -29,7 +30,7 @@ export function Layout({ children }: { children: ComponentChildren }) {
   useFavicon();
   return (
     <>
-      <style dangerouslySetInnerHTML={{ __html: ALL_THEME_CSS + DECORATIONS_CSS }} />
+      <style dangerouslySetInnerHTML={{ __html: ALL_THEME_CSS + DECORATIONS_CSS + LOOK_MENU_CSS }} />
       {children}
     </>
   );

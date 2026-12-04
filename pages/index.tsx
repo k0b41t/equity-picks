@@ -9,8 +9,10 @@
 // tampered pass just brings the teacher back to the welcome screen.
 import { useEffect } from "preact/hooks";
 import { api } from "../client/api";
+import { Decorations } from "../client/Decorations";
 import { GoogleSignIn } from "../client/GoogleSignIn";
 import { Header } from "../client/Header";
+import { useDecorationsOn, useLastLook } from "../client/look";
 import { signOutLocally, useSignedIn } from "../client/session";
 import { TeacherHome } from "../client/TeacherHome";
 import { TEACHER_EMAIL_DOMAIN } from "../shared/teachers";
@@ -21,11 +23,15 @@ export default function HomePage() {
   return <CheckedHome />;
 }
 
-// The signed-out page, on the dark stage. The row of marks is decoration
-// (a little tally, half gold) that hints at what the app does.
+// The signed-out page, on the stage. The row of marks is decoration
+// (a little tally, half gold) that hints at what the app does. It shows the
+// theme and decoration this computer showed last (client/look.ts).
 function Welcome() {
+  const look = useLastLook();
+  const [decorationsOn] = useDecorationsOn();
   return (
     <div class="ep-screen ep-stage">
+      {decorationsOn && <Decorations kind={look.decoration} />}
       <Header />
       <section class="ep-welcome" aria-labelledby="welcome-title">
         <h2 id="welcome-title">

@@ -6,8 +6,13 @@
 //              on light "paper"
 // The chosen class and screen are remembered in this browser, so refreshing
 // the page (or coming back tomorrow) opens right where the teacher left off.
+// The teacher's theme and decoration come from client/look.ts; the Look and
+// decorations buttons sit at the top right (client/LookMenu.tsx).
 import { ClassManager } from "./ClassManager";
+import { Decorations } from "./Decorations";
 import { Header } from "./Header";
+import { useDecorationsOn, useTeacherLook } from "./look";
+import { LookButtons } from "./LookMenu";
 import { Picker } from "./Picker";
 import { useRemembered } from "./ui";
 
@@ -16,6 +21,8 @@ type Screen = "pick" | "classes";
 export function TeacherHome() {
   const [classId, setClassId] = useRemembered("equity-picks:class", "");
   const [screen, setScreen] = useRemembered<Screen>("equity-picks:screen", "pick");
+  const { look, changeLook, error } = useTeacherLook();
+  const [decorationsOn, setDecorationsOn] = useDecorationsOn();
 
   const tabs = (
     <nav aria-label="Screens" class="ep-tabs">
@@ -24,10 +31,22 @@ export function TeacherHome() {
     </nav>
   );
 
+  const tools = (
+    <LookButtons
+      look={look}
+      onChange={changeLook}
+      error={error}
+      decorationsOn={decorationsOn}
+      onDecorationsOn={setDecorationsOn}
+    />
+  );
+
   // The outer box sets the mood: "ep-stage" (dark) or "ep-paper" (light).
+  // Decorations (if chosen and switched on) are drawn behind everything.
   return (
     <div class={screen === "pick" ? "ep-screen ep-stage" : "ep-screen ep-paper"}>
-      <Header nav={tabs} />
+      {decorationsOn && <Decorations kind={look.decoration} />}
+      <Header nav={tabs} tools={tools} />
       {screen === "pick" ? (
         <Picker classId={classId} onClassChange={setClassId} onManageClasses={() => setScreen("classes")} />
       ) : (
