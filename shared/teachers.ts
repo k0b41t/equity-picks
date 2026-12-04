@@ -10,7 +10,7 @@ export const TEACHER_EMAIL_DOMAIN = "orangeusd.org";
 // Our own Google sign-in app ("OAuth client"), made in Google Cloud Console.
 // This ID is public — it is meant to appear in web pages. (There is no secret
 // here; the secret that signs our sessions lives in Spacefast, never in code.)
-export const GOOGLE_CLIENT_ID = "PASTE-CLIENT-ID.apps.googleusercontent.com";
+export const GOOGLE_CLIENT_ID = "728726368306-mvvasvh4kbhsulo3t8evcgrpfccccbfd.apps.googleusercontent.com";
 
 // True when an email address ends in "@orangeusd.org" (any capitalization).
 // "someone@orangeusd.org.evil.com" or "x@notorangeusd.org" do NOT count.
