@@ -124,7 +124,7 @@ This file describes *what* we build. `CLAUDE.md` describes *how* we work.
 - **Language and libraries (set by Zero):** TypeScript; the page is built with
   Preact components; layout uses Tailwind classes, and the Roll Call look
   (colors, fonts, screens) lives in one commented stylesheet,
-  `client/theme.ts`. No extra build tools — Spacefast compiles everything on publish.
+  `client/themes/` (Roll Call is the base, `roll-call.ts`). No extra build tools — Spacefast compiles everything on publish.
   Screens use our own large-text building blocks (`client/ui.tsx`) where the
   kit's text is smaller than 12pt.
 - **Runtime status (2026-12-03):** Spacefast has deprecated Zero 0.8 in favor of

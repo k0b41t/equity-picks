@@ -1,0 +1,38 @@
+// client/themes/index.ts — every theme, gathered in one place.
+//
+// HOW THEMES WORK
+// - roll-call.ts is the base stylesheet and the default look. It's always on
+//   the page.
+// - Every other theme is a file here that exports a short piece of CSS. Each
+//   rule starts with themeScope("its-id"), so it only applies while that
+//   theme is chosen. Usually it just changes the named color slots that
+//   roll-call.ts sets up (--hi, --coin, --mark-done, --stage-bg, ...), plus
+//   any fonts or shapes it wants to change.
+// - Choosing a theme sets data-ep-theme="its-id" on the page's <html> tag
+//   (see applyTheme below). Nothing reloads; the browser just switches.
+//
+// TO ADD A THEME: add its id and name to THEMES in shared/looks.ts (so the
+// server accepts it), write client/themes/its-id.ts, and list it in
+// THEME_STYLES below.
+import { DEFAULT_LOOK, type ThemeId } from "../../shared/looks";
+import { BASE_CSS } from "./roll-call";
+
+// The CSS selector that limits a rule to one theme.
+export function themeScope(id: ThemeId): string {
+  return `:root[data-ep-theme="${id}"]`;
+}
+
+// Each theme's extra CSS. Roll Call needs none: it IS the base.
+const THEME_STYLES: Partial<Record<ThemeId, string>> = {
+  "roll-call": "",
+};
+
+// The base stylesheet plus every theme's extra CSS, added to every page by
+// client/index.tsx. All themes are small, so loading them all at once is
+// what makes switching instant.
+export const ALL_THEME_CSS = BASE_CSS + Object.values(THEME_STYLES).join("\n");
+
+// Switches the page to a theme.
+export function applyTheme(id: ThemeId) {
+  document.documentElement.dataset.epTheme = THEME_STYLES[id] === undefined ? DEFAULT_LOOK.theme : id;
+}

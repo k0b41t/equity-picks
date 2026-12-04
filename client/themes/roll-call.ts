@@ -1,8 +1,11 @@
-// client/theme.ts — the "Roll Call" look for the whole app, in one place.
+// client/themes/roll-call.ts — the "Roll Call" look: the app's base stylesheet.
 //
 // Everything visual lives here as plain CSS, so the colors, fonts and screens
 // can be changed without touching the app's logic. client/index.tsx adds this
-// stylesheet to every page.
+// stylesheet to every page. Roll Call is the default theme; every other theme
+// (see client/themes/index.ts) is a short file that only changes the named
+// color slots (--hi, --coin, --mark-done, ...) and anything else it wants,
+// on top of this one.
 //
 // THE FOUR COLORS (El Modena's brand colors — nothing else is used):
 //   --night  #4b0d13  dark maroon   the Pick "stage" background, text on paper
@@ -27,7 +30,7 @@
 //
 // SIZES: nothing smaller than 16px (12pt), per SPEC.md.
 
-export const THEME_CSS = String.raw`
+export const BASE_CSS = String.raw`
 /* ── Fonts ─────────────────────────────────────────────────────────── */
 @font-face{font-family:"Fraunces";src:url(/fonts/fraunces.woff2) format("woff2");font-weight:100 900;font-style:normal;font-display:swap}
 @font-face{font-family:"Fraunces";src:url(/fonts/fraunces-italic.woff2) format("woff2");font-weight:100 900;font-style:italic;font-display:swap}
@@ -42,7 +45,7 @@ export const THEME_CSS = String.raw`
   --sans:"Instrument Sans",system-ui,sans-serif;
   --mono:"JetBrains Mono",ui-monospace,monospace;
 }
-html,body{margin:0;background:var(--night)}
+html,body{margin:0;background:var(--page,var(--night))}
 .ep-screen{min-height:100dvh;display:flex;flex-direction:column;font-family:var(--sans);font-size:20px;line-height:1.4;color:var(--fg)}
 /* Resets use :where() so they never outrank the styles below. */
 :where(.ep-screen) *{box-sizing:border-box}
@@ -52,18 +55,30 @@ html,body{margin:0;background:var(--night)}
 
 /* The dark stage: two soft maroon glows and a little film grain. */
 .ep-stage{
-  --fg:var(--cream); --accent:var(--gold); --line:rgba(254,234,199,.4); --focus:var(--gold);
-  position:relative;isolation:isolate;
-  background:
+  --fg:var(--cream); --bg:var(--night); --accent:var(--gold); --line:rgba(254,234,199,.4); --focus:var(--gold);
+  /* Named color slots for the stage. Other themes (client/themes/) change
+     these instead of rewriting the rules below. */
+  --hi:var(--gold);             /* highlight text: "Now calling", counts, italics */
+  --mark-done:var(--gold);      /* tally mark: had a turn */
+  --mark-now:var(--cream);      /* tally mark: the student showing now */
+  --ghost:rgba(172,31,44,.9);   /* outline of the big number behind the name */
+  --ring:var(--cream);          /* the turning words around the Pick coin */
+  --coin:var(--gold);           /* the Pick coin */
+  --on-coin:var(--night);       /* text on the coin */
+  --deco-1:var(--cream); --deco-2:var(--gold); --deco-3:var(--ember); /* decorations */
+  --stage-bg:
     radial-gradient(120% 90% at 85% 110%,rgba(172,31,44,.85) 0%,rgba(172,31,44,0) 55%),
     radial-gradient(70% 60% at 0% 0%,rgba(172,31,44,.35) 0%,rgba(172,31,44,0) 60%),
     var(--night);
+  position:relative;isolation:isolate;
+  background:var(--stage-bg);
 }
 .ep-stage::after{content:"";position:absolute;inset:0;z-index:-1;opacity:.13;mix-blend-mode:overlay;pointer-events:none;
   background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
 
 /* The light paper. */
-.ep-paper{--fg:var(--night); --accent:var(--ember); --line:rgba(75,13,19,.3); --focus:var(--night); background:var(--cream)}
+.ep-paper{--fg:var(--night); --bg:var(--cream); --accent:var(--ember);
+  --deco-1:var(--ember); --deco-2:var(--gold); --deco-3:var(--night); --line:rgba(75,13,19,.3); --focus:var(--night); background:var(--cream)}
 
 /* A plain "loading…" line. */
 .ep-quiet{padding:40px 48px;font-family:var(--mono);font-size:18px;letter-spacing:.1em}
@@ -76,8 +91,7 @@ html,body{margin:0;background:var(--night)}
 .ep-mark span{font-size:22px;color:var(--accent);vertical-align:super;margin-left:2px}
 .ep-tabs{display:flex;gap:4px;padding:4px;border:2px solid var(--line);border-radius:999px;margin-left:auto}
 .ep-tabs button{border:0;background:none;cursor:pointer;padding:8px 22px;border-radius:999px;font-weight:600;font-size:19px}
-.ep-tabs button[aria-current]{background:var(--fg);color:var(--bgtext,var(--night))}
-.ep-paper .ep-tabs button[aria-current]{color:var(--cream)}
+.ep-tabs button[aria-current]{background:var(--fg);color:var(--bg)}
 .ep-who{display:flex;align-items:center;gap:16px;font-family:var(--mono);font-size:16px}
 .ep-linkbtn{background:none;border:0;border-bottom:2px solid var(--accent);padding:2px 0;cursor:pointer;font-family:var(--mono);font-size:16px}
 
@@ -88,19 +102,19 @@ html,body{margin:0;background:var(--night)}
 /* The class chooser: a big italic line with an arrow. */
 .ep-classline{display:flex;align-items:baseline;flex-wrap:wrap;gap:10px 28px;padding:28px 48px 0}
 .ep-classpick{position:relative;display:inline-block}
-.ep-classpick select{appearance:none;background:none;border:0;border-bottom:3px solid var(--gold);border-radius:0;
+.ep-classpick select{appearance:none;background:none;border:0;border-bottom:3px solid var(--hi);border-radius:0;
   padding:0 46px 4px 0;font-family:var(--serif);font-style:italic;font-weight:500;font-size:40px;cursor:pointer;max-width:80vw}
 .ep-classpick select option{color:var(--night);background:var(--cream);font-family:var(--sans);font-style:normal;font-size:20px}
-.ep-classpick::after{content:"↓";position:absolute;right:6px;bottom:10px;color:var(--gold);font-size:26px;pointer-events:none}
+.ep-classpick::after{content:"↓";position:absolute;right:6px;bottom:10px;color:var(--hi);font-size:26px;pointer-events:none}
 .ep-meta{font-family:var(--mono);font-size:16px;letter-spacing:.12em;text-transform:uppercase}
 
 /* The middle: "Now calling", the huge name, "then …", and the Pick coin. */
 .ep-callout{position:relative;flex:1;display:flex;flex-direction:column;justify-content:center;padding:16px 48px;min-height:340px}
 .ep-ghost{position:absolute;right:28px;top:50%;transform:translateY(-54%);z-index:-1;pointer-events:none;user-select:none;
   font-family:var(--serif);font-weight:900;font-size:min(46vh,520px);line-height:.8;letter-spacing:-.05em;
-  color:transparent;-webkit-text-stroke:2px rgba(172,31,44,.9)}
-.ep-now{color:var(--gold);letter-spacing:.3em;display:flex;align-items:center;gap:16px}
-.ep-now::after{content:"";height:2px;width:90px;background:var(--gold)}
+  color:transparent;-webkit-text-stroke:2px var(--ghost)}
+.ep-now{color:var(--hi);letter-spacing:.3em;display:flex;align-items:center;gap:16px}
+.ep-now::after{content:"";height:2px;width:90px;background:var(--hi)}
 .ep-name{font-family:var(--serif);font-weight:800;font-variation-settings:"SOFT" 100,"opsz" 144;letter-spacing:-.035em;
   line-height:.95;margin-top:14px;max-width:calc(100% - 270px);overflow-wrap:anywhere;text-shadow:0 .04em 0 rgba(0,0,0,.25);
   font-size:clamp(72px,13vw,220px)}
@@ -113,43 +127,43 @@ html,body{margin:0;background:var(--night)}
 /* The Pick button: a gold coin ringed by a slowly turning motto. */
 .ep-coin{position:absolute;right:56px;bottom:12px;width:250px;height:250px;display:grid;place-items:center}
 .ep-coin svg{position:absolute;inset:0;animation:ep-spin 28s linear infinite}
-.ep-coin text{font-family:var(--mono);font-size:15px;letter-spacing:.24em;fill:var(--cream)}
-.ep-pick{position:relative;width:172px;height:172px;border-radius:50%;border:0;cursor:pointer;background:var(--gold);color:var(--night);
+.ep-coin text{font-family:var(--mono);font-size:15px;letter-spacing:.24em;fill:var(--ring)}
+.ep-pick{position:relative;width:172px;height:172px;border-radius:50%;border:0;cursor:pointer;background:var(--coin);color:var(--on-coin);
   display:flex;flex-direction:column;align-items:center;justify-content:center;transition:transform .12s;
-  box-shadow:inset 0 -8px 0 rgba(75,13,19,.28),0 0 0 6px var(--night),0 0 0 8px var(--gold),0 18px 50px rgba(0,0,0,.45)}
+  box-shadow:inset 0 -8px 0 rgba(75,13,19,.28),0 0 0 6px var(--bg),0 0 0 8px var(--coin),0 18px 50px rgba(0,0,0,.45)}
 .ep-pick:hover:not(:disabled){transform:scale(1.04)}
 .ep-pick:active:not(:disabled){transform:scale(.96)}
 .ep-pick:disabled{cursor:wait}
 .ep-pick .ep-pick-word{font-family:var(--serif);font-style:italic;font-weight:900;font-size:56px;line-height:1;letter-spacing:-.02em}
-.ep-pick .ep-pick-key{font-family:var(--mono);font-size:16px;letter-spacing:.2em;margin-top:6px;border-top:2px solid var(--night);padding-top:4px}
+.ep-pick .ep-pick-key{font-family:var(--mono);font-size:16px;letter-spacing:.2em;margin-top:6px;border-top:2px solid var(--on-coin);padding-top:4px}
 .ep-pick:focus-visible{outline-offset:12px}
 @keyframes ep-spin{to{transform:rotate(360deg)}}
 
 /* The tally along the bottom: one mark per student. */
 .ep-tally{display:grid;grid-template-columns:auto 1fr auto;align-items:end;gap:14px 22px;padding:16px 48px 28px}
 .ep-count{font-family:var(--mono);font-size:16px;letter-spacing:.14em;text-transform:uppercase;line-height:1.3}
-.ep-count b{display:block;font-family:var(--serif);font-weight:800;font-size:44px;letter-spacing:-.02em;color:var(--gold)}
+.ep-count b{display:block;font-family:var(--serif);font-weight:800;font-size:44px;letter-spacing:-.02em;color:var(--hi)}
 .ep-count.is-right{text-align:right}
-.ep-count.is-right b{color:var(--cream)}
+.ep-count.is-right b{color:var(--fg)}
 .ep-marks{display:flex;align-items:flex-end;gap:min(6px,.45vw);height:64px}
 .ep-marks i{flex:1;height:44px;border-radius:3px;border:2px solid var(--line);transition:height .4s cubic-bezier(.2,.9,.3,1.4),background-color .3s}
-.ep-marks i.is-done{background:var(--gold);border-color:var(--gold)}
-.ep-marks i.is-now{height:64px;background:var(--cream);border-color:var(--cream)}
+.ep-marks i.is-done{background:var(--mark-done);border-color:var(--mark-done)}
+.ep-marks i.is-now{height:64px;background:var(--mark-now);border-color:var(--mark-now)}
 .ep-tally-foot{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;gap:12px 20px}
 .ep-switch{background:none;border:2px solid var(--line);border-radius:999px;padding:6px 16px;cursor:pointer;
   font-family:var(--mono);font-size:16px;letter-spacing:.1em;text-transform:uppercase}
-.ep-switch b{color:var(--gold);font-weight:500}
+.ep-switch b{color:var(--hi);font-weight:500}
 
 /* Messages on the stage (no classes yet, errors). */
 .ep-empty{flex:1;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;gap:24px;padding:40px 48px}
 .ep-empty h2{font-family:var(--serif);font-weight:800;font-size:clamp(48px,7vw,96px);letter-spacing:-.03em;line-height:1}
-.ep-empty h2 i{font-weight:400;color:var(--gold)}
+.ep-empty h2 i{font-weight:400;color:var(--hi)}
 
 /* ── WELCOME (signed out) ──────────────────────────────────────────── */
 .ep-welcome{flex:1;display:flex;flex-direction:column;justify-content:center;gap:26px;padding:32px 48px 56px;max-width:1100px}
 .ep-welcome h2{font-family:var(--serif);font-weight:800;font-variation-settings:"SOFT" 100,"opsz" 144;
   font-size:clamp(56px,9vw,140px);letter-spacing:-.035em;line-height:.95;text-wrap:balance}
-.ep-welcome h2 i{font-weight:400;color:var(--gold)}
+.ep-welcome h2 i{font-weight:400;color:var(--hi)}
 .ep-welcome p{font-size:24px;max-width:36ch}
 .ep-welcome p.ep-label{font-size:16px;max-width:none}
 .ep-welcome .ep-marks{max-width:520px;height:48px}
@@ -192,8 +206,8 @@ select.ep-input{cursor:pointer}
 /* Buttons: pill-shaped. primary = solid dark, secondary = outline, danger = maroon. */
 .ep-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border-radius:999px;padding:11px 24px;font-weight:600;font-size:19px;
   cursor:pointer;border:2.5px solid var(--fg);background:none;color:var(--fg)}
-.ep-btn.is-primary{background:var(--fg);color:var(--cream)}
-.ep-stage .ep-btn.is-primary{background:var(--gold);border-color:var(--gold);color:var(--night)}
+.ep-btn.is-primary{background:var(--fg);color:var(--bg)}
+.ep-stage .ep-btn.is-primary{background:var(--coin);border-color:var(--coin);color:var(--on-coin)}
 .ep-btn.is-danger{border-color:var(--ember);color:var(--ember)}
 .ep-btn.is-danger.is-solid{background:var(--ember);color:#fff}
 .ep-btn.is-big{font-size:24px;padding:16px 34px}
@@ -214,8 +228,8 @@ select.ep-input{cursor:pointer}
 /* Messages. A word ("Problem:", "Done:", "Note:") says what kind, not just color. */
 .ep-msg{border-left:8px solid var(--accent);background:rgba(255,255,255,.55);border-radius:8px;padding:12px 16px;font-size:19px}
 .ep-msg.is-error{border-left-color:var(--ember)}
-.ep-stage .ep-msg{background:rgba(254,234,199,.08)}
-.ep-stage .ep-msg.is-error{border-left-color:var(--gold)}
+.ep-stage .ep-msg{background:rgba(127,127,127,.1)}
+.ep-stage .ep-msg.is-error{border-left-color:var(--hi)}
 
 /* Hidden from sight, still read by screen readers. */
 .ep-sr{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}

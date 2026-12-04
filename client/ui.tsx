@@ -1,7 +1,7 @@
 // client/ui.tsx — small building blocks (buttons, text boxes, messages)
 // styled for a projected classroom screen.
 //
-// Their look comes from client/theme.ts (the "ep-…" classes), so they match
+// Their look comes from client/themes/roll-call.ts (the "ep-…" classes), so they match
 // whichever mood they sit in: the dark Pick stage or the light Classes paper.
 // Text is 18px or larger (SPEC.md: nothing under 12pt), focus outlines are
 // thick for keyboard users, and they're real HTML elements so screen readers

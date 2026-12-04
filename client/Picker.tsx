@@ -9,7 +9,7 @@
 // The server does the picking and saves progress, so the fairness carries on
 // after a refresh, on another computer, or the next day. Absent student?
 // Just pick again — they count as picked (see SPEC.md).
-// The look of every piece here lives in client/theme.ts (the "ep-…" classes).
+// The look of every piece here lives in client/themes/roll-call.ts (the "ep-…" classes).
 import { useEffect, useRef, useState } from "preact/hooks";
 import { api, errorMessage } from "./api";
 import { RevealName } from "./RevealName";

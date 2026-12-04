@@ -3,7 +3,7 @@
 // Left: the "Equity Picks" wordmark. Middle (optional): whatever the screen
 // passes in as `nav` — the Pick / Classes tabs. Right: who's signed in and a
 // "Sign out" button. Colors come from the screen's mood (stage or paper),
-// set in client/theme.ts.
+// set in client/themes/roll-call.ts.
 import type { ComponentChildren } from "preact";
 import { signOutLocally, useSignedIn } from "./session";
 
