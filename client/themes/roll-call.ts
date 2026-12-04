@@ -112,6 +112,12 @@ html,body{margin:0;background:var(--page,var(--night))}
 
 /* The middle: "Now calling", the huge name, "then …", and the Pick coin. */
 .ep-callout{position:relative;flex:1;display:flex;flex-direction:column;justify-content:center;padding:min(16px,2vh) 48px;min-height:0}
+/* The burst layer (one per pick, see Picker.tsx). Hidden by default; a theme
+   that wants an effect on each pick shows and animates it. It always sits
+   behind the content and never takes clicks; "reduce motion" hides it. */
+.ep-burst{display:none;position:absolute;inset:0;z-index:-1;overflow:hidden;pointer-events:none}
+.ep-burst > i{position:absolute;display:block}
+@media (prefers-reduced-motion:reduce){.ep-burst{display:none!important}}
 .ep-ghost{position:absolute;right:28px;top:50%;transform:translateY(-54%);z-index:-1;pointer-events:none;user-select:none;
   font-family:var(--serif);font-weight:900;font-size:min(46vh,520px);line-height:.8;letter-spacing:-.05em;
   color:transparent;-webkit-text-stroke:2px var(--ghost)}

@@ -99,6 +99,13 @@ This file describes *what* we build. `CLAUDE.md` describes *how* we work.
   on, long names, or a short laptop screen. Sizes scale with the window's
   height as well as its width. (The Classes screen may scroll: a roster can
   be up to 100 names.)
+- **Pick effects (agreed 2026-12-04):** each pick the teacher makes draws a
+  fresh, empty "burst" layer on the Pick screen (`.ep-burst` in
+  `client/Picker.tsx`). It is hidden unless a theme styles it, so a theme can
+  play a short effect on each pick (Jackpot's fireworks and confetti). An
+  effect lasts about 2 seconds, sits behind the name and buttons, never
+  flashes more than 3 times a second, doesn't play when the page first opens,
+  and is hidden when "reduce motion" is on.
 - **Themes:** each theme is a file in `client/themes/` that can restyle both
   moods (Pick stage, Classes paper): colors, fonts, shapes. **Roll Call** is
   the default. Planned: 4–5 themes, designed one at a time with the teacher.

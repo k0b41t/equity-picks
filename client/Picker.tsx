@@ -79,6 +79,11 @@ function PickPanel(props: { classId: string; onManageClasses: () => void }) {
   const [showUpNext, setShowUpNext] = useRemembered("equity-picks:show-up-next", false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  // How many picks this teacher has made on this screen. Each new pick
+  // redraws the "burst" layer below, which restarts any effect a theme draws
+  // there (Jackpot's fireworks and confetti). Zero means nothing picked yet,
+  // so opening the page never sets anything off.
+  const [pickCount, setPickCount] = useState(0);
 
   async function pickStudent() {
     if (busy) return; // ignore extra presses while the server is answering
@@ -86,6 +91,7 @@ function PickPanel(props: { classId: string; onManageClasses: () => void }) {
     setError("");
     try {
       await pick({ session, classId: props.classId });
+      setPickCount((count) => count + 1);
     } catch (e) {
       setError(errorMessage(e));
     } finally {
@@ -142,6 +148,20 @@ function PickPanel(props: { classId: string; onManageClasses: () => void }) {
 
   return (
     <>
+      {/* The burst layer: empty and hidden unless a theme styles it. The key
+          makes a brand-new layer for each pick, so its effect plays again.
+          Six pieces give a theme things to animate (fireworks, confetti…). */}
+      {pickCount > 0 && (
+        <div key={pickCount} class="ep-burst" aria-hidden="true">
+          <i />
+          <i />
+          <i />
+          <i />
+          <i />
+          <i />
+        </div>
+      )}
+
       {/* The middle of the stage. aria-live makes screen readers read each new name. */}
       <section class="ep-callout" aria-labelledby="now-label">
         {/* A huge outlined number behind everything: picks so far this round. */}
