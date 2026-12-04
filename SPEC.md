@@ -65,6 +65,26 @@ This file describes *what* we build. `CLAUDE.md` describes *how* we work.
   same list or database. The app stores only names (grouped by class) plus pick
   progress. CSV import reads names only, and the CSV template has no ID column.
 
+## Look and feel — "Roll Call" (agreed 2026-12-03)
+- **Colors:** only El Modena's four brand colors — Dark Maroon `#4b0d13`,
+  Maroon `#ac1f2c`, Gold `#fdb22d`, Light Gold `#feeac7`. No logos or mascot
+  art; the look comes from color and type alone.
+- **Two moods:** the **Pick** screen is a dark-maroon "stage" made for the
+  projector (light-gold text, gold for action and progress). The **Classes**
+  screen flips the same colors into light-gold "paper" (dark-maroon text) for
+  prep work.
+- **Fonts** (free, open-licensed, served from our own `fonts/` folder):
+  Fraunces for names and headings, Instrument Sans for body text, JetBrains
+  Mono for small labels.
+- **Pick screen:** the selected name is set huge; "then …" underneath shows
+  who's up next (when the toggle is on); a round gold **Pick** button; and a
+  **tally** along the bottom — one mark per student, gold once they've had a
+  turn this round — with "called" and "to go" counts. The tally shows no
+  names.
+- **Name reveal:** when a new name is picked, its letters scramble for about
+  half a second before settling. Screen readers hear only the final name, and
+  the effect is skipped when the computer's "reduce motion" setting is on.
+
 ## Classroom requirements
 - The app will be used live in class, often projected: large, high-contrast,
   readable text (nothing smaller than 12pt), usable without a mouse where possible.
@@ -78,8 +98,9 @@ This file describes *what* we build. `CLAUDE.md` describes *how* we work.
   session-signing key is the Spacefast secret variable
   `EQUITY_PICKS_SESSION_SECRET` (never in the repo; changing it signs everyone out).
 - **Language and libraries (set by Zero):** TypeScript; the page is built with
-  Preact components and Zero's built-in component kit; styling uses Tailwind
-  classes. No extra build tools — Spacefast compiles everything on publish.
+  Preact components; layout uses Tailwind classes, and the Roll Call look
+  (colors, fonts, screens) lives in one commented stylesheet,
+  `client/theme.ts`. No extra build tools — Spacefast compiles everything on publish.
   Screens use our own large-text building blocks (`client/ui.tsx`) where the
   kit's text is smaller than 12pt.
 - **Runtime status (2026-12-03):** Spacefast has deprecated Zero 0.8 in favor of
