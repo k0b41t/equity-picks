@@ -35,8 +35,8 @@ function randomFrom(seed: number) {
   };
 }
 
-// The classic Christmas-light bulb colors, repeated in this order along the
-// strand: red, green, blue, yellow, orange.
+// The classic Christmas-light bulb colors: red, green, blue, yellow, orange.
+// Each bulb gets one at random (see makeTwinkleLights).
 const BULB_COLORS = ["#e3262e", "#1f9e3c", "#2563eb", "#ffcc1f", "#ff7a1a"];
 
 // Autumn leaf colors: rust, orange, gold, brown, deep red.
@@ -62,7 +62,13 @@ function makeSnowfall(rand: () => number): Piece[] {
 // Twinkling lights: a drooping strand of classic colored bulbs across the
 // top of the window. Each bulb dims and brightens slowly (never blinks).
 function makeTwinkleLights(rand: () => number): Piece[] {
+  let previous = -1;
   const bulbs = Array.from({ length: 20 }, (_, i) => {
+    // A random color, but never the same as the bulb right before it, so the
+    // strand looks mixed like a real one (no rainbow, no clumps).
+    let color = Math.floor(rand() * BULB_COLORS.length);
+    if (color === previous) color = (color + 1 + Math.floor(rand() * (BULB_COLORS.length - 1))) % BULB_COLORS.length;
+    previous = color;
     const x = (i + 0.5) * 5; // evenly spaced, % across the window
     const droop = Math.sin(((x % 20) / 20) * Math.PI) * 10; // matches the wire's droops
     return {
@@ -70,7 +76,7 @@ function makeTwinkleLights(rand: () => number): Piece[] {
       vars: {
         "--x": `${x}%`,
         "--y": `${6 + droop}px`,
-        "--color": BULB_COLORS[i % BULB_COLORS.length],
+        "--color": BULB_COLORS[color],
         "--duration": `${2.4 + rand() * 2}s`,
         "--delay": `${-rand() * 4}s`,
       },
