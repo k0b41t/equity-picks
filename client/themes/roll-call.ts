@@ -65,7 +65,6 @@ html,body{margin:0;background:var(--page,var(--night))}
   --ring:var(--cream);          /* the turning words around the Pick coin */
   --coin:var(--gold);           /* the Pick coin */
   --on-coin:var(--night);       /* text on the coin */
-  --deco-1:var(--cream); --deco-2:var(--gold); --deco-3:var(--ember); /* decorations */
   --stage-bg:
     radial-gradient(120% 90% at 85% 110%,rgba(172,31,44,.85) 0%,rgba(172,31,44,0) 55%),
     radial-gradient(70% 60% at 0% 0%,rgba(172,31,44,.35) 0%,rgba(172,31,44,0) 60%),
@@ -77,8 +76,7 @@ html,body{margin:0;background:var(--page,var(--night))}
   background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
 
 /* The light paper. */
-.ep-paper{--fg:var(--night); --bg:var(--cream); --accent:var(--ember);
-  --deco-1:var(--ember); --deco-2:var(--gold); --deco-3:var(--night); --line:rgba(75,13,19,.3); --focus:var(--night); background:var(--cream)}
+.ep-paper{--fg:var(--night); --bg:var(--cream); --accent:var(--ember); --line:rgba(75,13,19,.3); --focus:var(--night); background:var(--cream)}
 
 /* A plain "loading…" line. */
 .ep-quiet{padding:40px 48px;font-family:var(--mono);font-size:18px;letter-spacing:.1em}

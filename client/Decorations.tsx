@@ -10,9 +10,9 @@
 //   or the buttons, can't be clicked, and screen readers skip it.
 // - The rules (from SPEC.md, the same as Omega Assessment): nothing flashes
 //   (every cycle is 2 seconds or longer), at most about 40 moving pieces,
-//   colors come from the theme (--deco-1, --deco-2, --deco-3, set per screen
-//   in client/themes/), and with "reduce motion" turned on the pieces simply
-//   hold still in their places.
+//   and with "reduce motion" turned on the pieces simply hold still.
+// - Colors are FIXED, not taken from the theme, so every decoration looks the
+//   same in any theme: white snow, classic Christmas bulbs, autumn leaves.
 // - Whether decorations show at all (the menu choice, and the on/off switch)
 //   is decided by the screen that uses this (client/look.ts).
 //
@@ -34,10 +34,14 @@ function randomFrom(seed: number) {
   };
 }
 
-// The three theme colors, chosen at random for each piece.
-const COLORS = ["var(--deco-1)", "var(--deco-2)", "var(--deco-3)"];
+// The classic Christmas-light bulb colors, repeated in this order along the
+// strand: red, green, blue, yellow, orange.
+const BULB_COLORS = ["#e3262e", "#1f9e3c", "#2563eb", "#ffcc1f", "#ff7a1a"];
 
-// Snowfall: soft round flakes drifting down and swaying side to side.
+// Autumn leaf colors: rust, orange, gold, brown, deep red.
+const LEAF_COLORS = ["#b5441d", "#e27a1f", "#e6b02a", "#7a4a22", "#a3241f"];
+
+// Snowfall: soft white flakes drifting down and swaying side to side.
 function makeSnowfall(rand: () => number): Piece[] {
   return Array.from({ length: 40 }, () => ({
     cls: "ep-flake",
@@ -46,7 +50,6 @@ function makeSnowfall(rand: () => number): Piece[] {
       "--y": `${rand() * 100}vh`,
       "--size": `${6 + rand() * 10}px`,
       "--opacity": `${0.45 + rand() * 0.45}`,
-      "--color": rand() < 0.75 ? "var(--deco-1)" : "var(--deco-2)",
       "--duration": `${14 + rand() * 16}s`, // a slow fall: 14–30 seconds top to bottom
       "--sway-duration": `${3 + rand() * 4}s`,
       "--sway": `${10 + rand() * 30}px`,
@@ -55,8 +58,8 @@ function makeSnowfall(rand: () => number): Piece[] {
   }));
 }
 
-// Twinkling lights: a drooping strand of bulbs across the top, plus a few
-// soft twinkles around the page. Bulbs dim and brighten slowly (never blink).
+// Twinkling lights: a drooping strand of classic colored bulbs across the
+// top of the window. Each bulb dims and brightens slowly (never blinks).
 function makeTwinkleLights(rand: () => number): Piece[] {
   const bulbs = Array.from({ length: 20 }, (_, i) => {
     const x = (i + 0.5) * 5; // evenly spaced, % across the window
@@ -66,24 +69,13 @@ function makeTwinkleLights(rand: () => number): Piece[] {
       vars: {
         "--x": `${x}%`,
         "--y": `${6 + droop}px`,
-        "--color": COLORS[i % 3],
+        "--color": BULB_COLORS[i % BULB_COLORS.length],
         "--duration": `${2.4 + rand() * 2}s`,
         "--delay": `${-rand() * 4}s`,
       },
     };
   });
-  const twinkles = Array.from({ length: 14 }, () => ({
-    cls: "ep-twinkle",
-    vars: {
-      "--x": `${rand() * 100}vw`,
-      "--y": `${10 + rand() * 88}vh`,
-      "--size": `${10 + rand() * 16}px`,
-      "--color": COLORS[Math.floor(rand() * 3)],
-      "--duration": `${2.5 + rand() * 3}s`,
-      "--delay": `${-rand() * 6}s`,
-    },
-  }));
-  return [{ cls: "ep-wire", vars: {} }, ...bulbs, ...twinkles];
+  return [{ cls: "ep-wire", vars: {} }, ...bulbs];
 }
 
 // Falling leaves: pointed-oval leaves tumbling slowly down.
@@ -95,7 +87,7 @@ function makeFallingLeaves(rand: () => number): Piece[] {
       "--y": `${rand() * 100}vh`,
       "--size": `${16 + rand() * 16}px`,
       "--opacity": `${0.6 + rand() * 0.35}`,
-      "--color": COLORS[Math.floor(rand() * 3)],
+      "--color": LEAF_COLORS[Math.floor(rand() * LEAF_COLORS.length)],
       "--tilt": `${rand() * 360}deg`,
       "--duration": `${16 + rand() * 14}s`,
       "--sway-duration": `${3 + rand() * 3}s`,
@@ -149,21 +141,21 @@ export const DECORATIONS_CSS = String.raw`
 
 /* Snowfall */
 .ep-flake{left:var(--x);top:0;translate:0 var(--y);width:var(--size);height:var(--size);border-radius:50%;opacity:var(--opacity);
-  background:radial-gradient(circle,var(--color) 0 40%,transparent 72%);
+  /* White, with a faint gray edge so flakes still show on light screens. */
+  background:radial-gradient(circle,#fff 0 40%,rgba(255,255,255,0) 72%);
+  filter:drop-shadow(0 0 1px rgba(60,60,60,.35));
   animation:ep-fall var(--duration) linear var(--delay) infinite,ep-sway var(--sway-duration) ease-in-out var(--delay) infinite alternate}
 
 /* Twinkling lights */
 .ep-wire{top:0;left:0;width:100%;height:24px;overflow:visible}
-.ep-wire path{fill:none;stroke:var(--fg);stroke-opacity:.55;stroke-width:1.5px;vector-effect:non-scaling-stroke}
-.ep-bulb{left:var(--x);top:var(--y);width:10px;height:14px;margin-left:-5px;border-radius:45% 45% 50% 50%/35% 35% 65% 65%;
-  background:var(--color);box-shadow:0 0 12px 3px var(--color);
+/* A dark green wire, like a real strand. */
+.ep-wire path{fill:none;stroke:#1d4a27;stroke-opacity:.9;stroke-width:1.5px;vector-effect:non-scaling-stroke}
+.ep-bulb{left:var(--x);top:var(--y);width:12px;height:17px;margin-left:-6px;border-radius:45% 45% 50% 50%/35% 35% 65% 65%;
+  background:radial-gradient(circle at 40% 35%,rgba(255,255,255,.7) 0 12%,transparent 30%),var(--color);
+  box-shadow:0 0 14px 4px var(--color);
   animation:ep-bulb var(--duration) ease-in-out var(--delay) infinite alternate}
-.ep-bulb::before{content:"";position:absolute;top:-3px;left:3px;width:4px;height:4px;border-radius:1px;background:var(--fg);opacity:.7}
-@keyframes ep-bulb{from{opacity:1}to{opacity:.4}}
-.ep-twinkle{left:var(--x);top:var(--y);width:var(--size);height:var(--size);border-radius:50%;
-  background:radial-gradient(circle,var(--color) 0 30%,transparent 70%);opacity:.3;
-  animation:ep-twinkle var(--duration) ease-in-out var(--delay) infinite alternate}
-@keyframes ep-twinkle{from{opacity:.1;transform:scale(.6)}to{opacity:.8;transform:scale(1)}}
+.ep-bulb::before{content:"";position:absolute;top:-4px;left:3px;width:6px;height:5px;border-radius:1px;background:#1d4a27}
+@keyframes ep-bulb{from{opacity:1}to{opacity:.6}}
 
 /* Falling leaves: the box falls and sways; the leaf inside turns slowly. */
 .ep-leaf{left:var(--x);top:0;translate:0 var(--y);width:var(--size);height:var(--size);opacity:var(--opacity);

@@ -101,9 +101,13 @@ This file describes *what* we build. `CLAUDE.md` describes *how* we work.
 - **Decorations:** None, Snowfall, Twinkling lights, Falling leaves (more on
   request). They sit behind everything on both screens, never
   cover the name or buttons, are hidden from screen readers, never flash
-  (every cycle 2 s or longer), use at most about 40 moving pieces, take their
-  colors from the theme, and hold still when "reduce motion" is on. No
-  on/off dates: the teacher picks one and it stays.
+  (every cycle 2 s or longer), use at most about 40 moving pieces each, and
+  hold still when "reduce motion" is on. Their colors are **fixed, not taken
+  from the theme**, so they look right in any theme: Snowfall is white only;
+  Twinkling lights is just a strand of classic Christmas bulbs (red, green,
+  blue, yellow, orange) on a dark green wire across the top; Falling leaves
+  are autumn colors (rust, orange, gold, brown, red). No on/off dates: the
+  teacher picks and they stay.
 - **Decorations on/off switch:** turns decorations off on this computer only
   (remembered on the device, like Omega Assessment's). Hidden when the
   decoration is None.

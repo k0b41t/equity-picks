@@ -24,7 +24,6 @@ ${t} .ep-stage{
   --ring:var(--night);
   --coin:var(--night);
   --on-coin:var(--cream);
-  --deco-1:var(--gold); --deco-2:var(--ember); --deco-3:var(--night);
   --stage-bg:
     radial-gradient(110% 90% at 90% 110%,rgba(253,178,45,.55) 0%,rgba(253,178,45,0) 55%),
     radial-gradient(60% 50% at 0% 0%,rgba(253,178,45,.35) 0%,rgba(253,178,45,0) 60%),
