@@ -104,6 +104,14 @@ test("a teacher cannot read or change another teacher's class or students", asyn
   assert.equal(JSON.stringify([...classes.rows.values(), ...students.rows.values()]), before);
 });
 
+test("the page's class lookup answers null for missing or someone else's class", async () => {
+  const { db } = fakeDb();
+  const aliceClass = await classroom.createClass(db, ALICE, "Alice's class", NAMES);
+  assert.equal(await classroom.findClassView(db, BOB, aliceClass), null);
+  assert.equal(await classroom.findClassView(db, ALICE, "nope"), null);
+  assert.equal((await classroom.findClassView(db, ALICE, aliceClass))?.name, "Alice's class");
+});
+
 test("made-up or missing IDs are refused politely", async () => {
   const { db } = fakeDb();
   for (const bad of ["", "nope", undefined, 42, null]) {

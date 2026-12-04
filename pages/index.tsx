@@ -5,10 +5,11 @@
 // It asks the server "who am I?" (the "me" query) and shows one of:
 //   - a welcome asking the teacher to sign in,
 //   - a polite "teachers only" message for other accounts,
-//   - the teacher's home (the picker will go here in a later step).
+//   - the teacher's home (client/TeacherHome.tsx).
 import { useQuery } from "@spacefast/zero/client";
 import { Alert, Card, Spinner } from "@spacefast/zero/kit";
 import { TEACHER_EMAIL_DOMAIN } from "../shared/teachers";
+import { TeacherHome } from "../client/TeacherHome";
 
 // The shape of the answer from the server's "me" query.
 type Me = {
@@ -50,9 +51,5 @@ export default function HomePage() {
   }
 
   // A verified Orange USD teacher.
-  return (
-    <Card title={`Hello, ${me.displayName}!`} subtitle={`Signed in as ${me.email}`}>
-      <p class="text-xl">You're in. The picker is coming soon.</p>
-    </Card>
-  );
+  return <TeacherHome />;
 }

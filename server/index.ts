@@ -68,8 +68,9 @@ export default capsule({
     myClasses: query(async (ctx) => classroom.listClasses(ctx.db, requireTeacher(ctx))),
 
     // One class: its students, who's selected, and who's up next.
+    // Null if the class is gone (or was never this teacher's).
     classView: query(async (ctx, classId: string) =>
-      classroom.getClassView(ctx.db, requireTeacher(ctx), classId),
+      classroom.findClassView(ctx.db, requireTeacher(ctx), classId),
     ),
   },
 

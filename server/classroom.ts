@@ -78,8 +78,9 @@ export type ClassView = {
 // A friendly error the page can show. "Not found" is used both when a class
 // doesn't exist and when it belongs to someone else, so nobody can discover
 // other teachers' classes by guessing IDs.
+class NotFoundError extends Error {}
 function notFound(what: "Class" | "Student"): Error {
-  return new Error(`${what} not found. It may have been deleted — try refreshing the page.`);
+  return new NotFoundError(`${what} not found. It may have been deleted — try refreshing the page.`);
 }
 
 // Looks up a class and makes sure it belongs to this teacher.
@@ -167,6 +168,19 @@ export async function getClassView(db: ReadDb, teacherId: string, classId: unkno
     upNext: state.queue.length > 0 ? nameOf.get(state.queue[0]) ?? null : null,
     leftThisRound: state.queue.length,
   };
+}
+
+// Same as getClassView, but answers null instead of an error when the class
+// doesn't exist or isn't this teacher's. The page uses this one: a live query
+// that errors would just keep loading forever, while null lets the page say
+// "that class is gone". (Null reveals nothing about other teachers' classes.)
+export async function findClassView(db: ReadDb, teacherId: string, classId: unknown): Promise<ClassView | null> {
+  try {
+    return await getClassView(db, teacherId, classId);
+  } catch (error) {
+    if (error instanceof NotFoundError) return null;
+    throw error;
+  }
 }
 
 // ---------------------------------------------------------------------------
