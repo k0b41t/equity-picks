@@ -115,6 +115,12 @@ This file describes *what* we build. `CLAUDE.md` describes *how* we work.
   speech bubble, a starburst PICK! button) and a newsprint page of inked
   panels on the Classes screen; its own fonts (Bangers, Comic Neue). All
   original art: no real comic characters or publisher marks.
+  **Level Up** (2026-12-04): a holographic game HUD in a virtual world on the
+  Pick screen (hexagon grid, HUD corner brackets, slow scan line, a foil
+  "player card" for the name, a hexagon Pick button, an XP-bar tally) and a
+  bright character-select menu on the Classes screen; its own fonts
+  (Orbitron, Press Start 2P). Original design, no references to any film or
+  game.
 - **Decorations:** Snowfall, Twinkling lights, Falling leaves (more on
   request); none ticked means no decorations. They sit behind everything on both screens, never
   cover the name or buttons, are hidden from screen readers, never flash

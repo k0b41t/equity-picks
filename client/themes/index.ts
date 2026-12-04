@@ -17,6 +17,7 @@
 import { DEFAULT_LOOK, type ThemeId } from "../../shared/looks";
 import { CHALKBOARD_CSS } from "./chalkboard";
 import { COMIC_BOOK_CSS } from "./comic-book";
+import { LEVEL_UP_CSS } from "./level-up";
 import { BASE_CSS } from "./roll-call";
 import { VAPORWAVE_CSS } from "./vaporwave";
 export { themeScope } from "./scope";
@@ -27,6 +28,7 @@ const THEME_STYLES: Record<ThemeId, string> = {
   vaporwave: VAPORWAVE_CSS,
   chalkboard: CHALKBOARD_CSS,
   "comic-book": COMIC_BOOK_CSS,
+  "level-up": LEVEL_UP_CSS,
 };
 
 // The base stylesheet plus every theme's extra CSS, added to every page by
