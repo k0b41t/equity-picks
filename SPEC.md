@@ -26,6 +26,12 @@ This file describes *what* we build. `CLAUDE.md` describes *how* we work.
   again. No special skip feature; a skipped student counts as picked.
 - **Progress is remembered** per class: closing or refreshing the page continues
   where the class left off, so fairness carries across days.
+- **Roster changes mid-round:** a student added mid-round joins at a random spot
+  among those not yet picked (so they get a turn this round); a removed student
+  simply drops out of the round.
+- **Limits:** up to 100 students per class and 50 classes per teacher; names up
+  to 60 characters. Names containing a long run of digits are refused as likely
+  student IDs.
 
 ## Rosters and student data
 - Teachers can add a class roster by:
@@ -68,6 +74,15 @@ This file describes *what* we build. `CLAUDE.md` describes *how* we work.
 - **Language and libraries (set by Zero):** TypeScript; the page is built with
   Preact components and Zero's built-in component kit; styling uses Tailwind
   classes. No extra build tools — Spacefast compiles everything on publish.
+  Screens use our own large-text building blocks (`client/ui.tsx`) where the
+  kit's text is smaller than 12pt.
+- **Runtime status (2026-12-03):** Spacefast has deprecated Zero 0.8 in favor of
+  SpacePress. Live apps keep running, and new versions were still accepted on
+  2026-12-03, but Spacefast says Zero 0.8 is closing to new versions. SpacePress
+  is a waitlist-only Labs beta for our team, so Phase 1 ships on Zero; we move to
+  SpacePress once Spacefast approves our team (see Roadmap).
+- **Tests:** `npm test` runs the automated tests in `tests/` (fairness rules,
+  per-teacher ownership checks, CSV import).
 - Still a single-page app, kept simple and well commented.
 - **Source code:** GitHub repo `k0b41t/equity-picks`.
 
@@ -86,6 +101,9 @@ This file describes *what* we build. `CLAUDE.md` describes *how* we work.
    equitypicks.omegabluecs.com.
 2. **Phase 2 (committed):** import rosters from Google Classroom. Starts as soon
    as Phase 1 is working.
+3. **Move to SpacePress** when Spacefast approves our team from the Labs
+   waitlist (the teacher joins it in Spacefast Settings → Labs). Needed before
+   Zero 0.8 stops accepting new versions.
 
 ## Out of scope (for now)
 - Grading, attendance, or tracking how students answered.
