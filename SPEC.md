@@ -138,6 +138,15 @@ This file describes *what* we build. `CLAUDE.md` describes *how* we work.
   downloaded only while the theme is in use. Background images for themes
   live in `backgrounds/`: 16:9, WebP, under ~300 KB, calm where the name
   card and Pick button sit.
+  **Midnight Library** (2026-12-04): the calm theme. A quiet reading room at
+  night on the Pick screen (the teacher's own image of dark shelves, a rainy
+  arched window with the moon and a green banker's lamp,
+  `backgrounds/midnight-library.webp`, ~118 KB): gold-foil name lettering, a
+  checkout-card "then", a brass "date due" stamp Pick button, and book spines
+  on a shelf as the tally. The Classes screen is a card catalog (cream catalog
+  cards, oak drawer fronts with brass label holders). Its own fonts (Playfair
+  Display, Courier Prime). Only the stamp's soft glow moves, and it stops with
+  "reduce motion".
 - **Decorations:** Snowfall, Twinkling lights, Falling leaves (more on
   request); none ticked means no decorations. They sit behind everything on both screens, never
   cover the name or buttons, are hidden from screen readers, never flash
