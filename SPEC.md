@@ -94,6 +94,11 @@ This file describes *what* we build. `CLAUDE.md` describes *how* we work.
   per teacher in the `looks` table: the teacher's ID, theme, and the
   decorations as text like `snowfall,twinkle-lights` (no student data). The server accepts only names from the built-in lists,
   and a teacher can read and change only their own look.
+- **No scrolling (every theme):** the Pick screen and the sign-in page always
+  fit the window exactly — never a vertical scrollbar, even with "up next"
+  on, long names, or a short laptop screen. Sizes scale with the window's
+  height as well as its width. (The Classes screen may scroll: a roster can
+  be up to 100 names.)
 - **Themes:** each theme is a file in `client/themes/` that can restyle both
   moods (Pick stage, Classes paper): colors, fonts, shapes. **Roll Call** is
   the default. Planned: 4–5 themes, designed one at a time with the teacher.

@@ -89,7 +89,7 @@ ${t} .ep-stage .ep-tabs button[aria-current]{background:var(--vw-cyan);color:var
 ${t} .ep-stage .ep-who,${t} .ep-stage .ep-linkbtn{font-family:var(--term);font-size:21px}
 
 /* Class line: a terminal prompt. */
-${t} .ep-stage .ep-classpick select{font-family:var(--neon);font-style:normal;font-size:40px;border-bottom-color:var(--vw-magenta);
+${t} .ep-stage .ep-classpick select{font-family:var(--neon);font-style:normal;font-size:clamp(26px,5.5vh,40px);border-bottom-color:var(--vw-magenta);
   text-shadow:0 0 10px rgba(249,231,255,.45)}
 ${t} .ep-stage .ep-classpick::before{content:">";position:absolute;left:-28px;bottom:8px;font-family:var(--term);font-size:34px;color:var(--vw-magenta)}
 ${t} .ep-stage .ep-classline{padding-left:76px}
@@ -101,11 +101,15 @@ ${t} .ep-stage .ep-meta{font-family:var(--term);font-size:21px;letter-spacing:.1
 ${t} .ep-stage .ep-label{font-family:var(--term);font-size:22px;letter-spacing:.25em}
 ${t} .ep-stage .ep-now{text-shadow:0 0 8px var(--vw-cyan)}
 ${t} .ep-stage .ep-now::after{box-shadow:0 0 8px var(--vw-cyan)}
+/* Tilt Neon runs wide, so names are set a bit smaller than in Roll Call. */
 ${t} .ep-stage .ep-name{font-family:var(--neon);font-weight:400;font-variation-settings:normal;letter-spacing:.01em;line-height:1.02;
+  font-size:clamp(48px,min(10.5vw,17vh),170px);
   color:#fff5fd;
   text-shadow:
     -3px 0 0 rgba(45,226,230,.75), 3px 0 0 rgba(255,60,172,.75),
     0 0 10px #ff9be0, 0 0 28px var(--vw-magenta), 0 0 60px rgba(255,60,172,.6)}
+${t} .ep-stage .ep-name.is-long{font-size:clamp(40px,min(7.5vw,12vh),120px)}
+${t} .ep-stage .ep-name.is-xlong{font-size:clamp(32px,min(5.5vw,9vh),90px)}
 ${t} .ep-stage .ep-name .ep-waiting{font-family:var(--term);font-style:normal;letter-spacing:.06em;color:var(--vw-cyan);
   text-shadow:0 0 10px var(--vw-cyan)}
 ${t} .ep-stage .ep-waiting::after{content:"_";animation:vw-cursor 1.2s steps(1) infinite}
@@ -121,13 +125,13 @@ ${t} .ep-stage .ep-coin text{font-family:var(--term);font-size:19px;letter-spaci
 ${t} .ep-stage .ep-pick{border:3px solid var(--vw-magenta);
   box-shadow:0 0 0 6px var(--vw-night),0 0 0 9px var(--vw-cyan),0 0 22px 6px rgba(255,60,172,.75),0 0 40px 12px rgba(45,226,230,.35),
     inset 0 0 26px rgba(255,60,172,.55)}
-${t} .ep-stage .ep-pick .ep-pick-word{font-family:var(--tube);font-style:normal;font-weight:400;font-size:46px;letter-spacing:.02em;
+${t} .ep-stage .ep-pick .ep-pick-word{font-family:var(--tube);font-style:normal;font-weight:400;font-size:calc(var(--coin-size) * .18);letter-spacing:.02em;
   color:#fff5fd;text-shadow:0 0 6px #ff9be0,0 0 18px var(--vw-magenta)}
 ${t} .ep-stage .ep-pick .ep-pick-key{font-family:var(--term);font-size:20px;border-top-color:var(--vw-cyan);color:var(--vw-cyan)}
 
 /* The tally: a neon equalizer. */
 ${t} .ep-stage .ep-count{font-family:var(--term);font-size:21px}
-${t} .ep-stage .ep-count b{font-family:var(--term);font-weight:400;font-size:60px;line-height:.9;text-shadow:0 0 12px currentColor}
+${t} .ep-stage .ep-count b{font-family:var(--term);font-weight:400;font-size:clamp(34px,8vh,60px);line-height:.9;text-shadow:0 0 12px currentColor}
 ${t} .ep-stage .ep-count.is-right b{color:var(--vw-magenta)}
 ${t} .ep-stage .ep-marks i{border-radius:2px;border-color:rgba(123,47,247,.8);background:rgba(13,2,33,.6)}
 ${t} .ep-stage .ep-marks i.is-done{background:var(--vw-magenta);border-color:var(--vw-magenta);box-shadow:0 0 10px var(--vw-magenta)}
