@@ -2,6 +2,9 @@
   "name": "equity-picks",
   "private": true,
   "type": "module",
+  "scripts": {
+    "test": "node --import jiti/register --test tests/*.test.ts"
+  },
   "dependencies": {
     "@spacefast/zero": "0.10.0",
     "preact": "10.29.8"
