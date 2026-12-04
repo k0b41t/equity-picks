@@ -1,34 +1,33 @@
 // client/index.tsx — the layout shared by every page.
 //
-// Whatever a page shows is placed where {children} appears below.
-// The header shows the app name and, once a teacher is signed in, their name
-// and a "Sign out" button. (Signing in happens on the page itself, with
-// Google's button — see client/GoogleSignIn.tsx.)
-// The classes (like "text-ink" or "p-6") are Tailwind styling classes;
-// Spacefast turns them into real CSS when it builds the site.
+// It adds the app's stylesheet (client/theme.ts: colors, fonts, every screen's
+// look) and the browser-tab icon, then shows the page in place of {children}.
+// Each screen draws its own header (client/Header.tsx), because the header
+// changes color with the screen: dark on the Pick "stage", light on the
+// Classes "paper".
 import type { ComponentChildren } from "preact";
-import { signOutLocally, useSignedIn } from "./session";
-import { Button } from "./ui";
+import { useEffect } from "preact/hooks";
+import { FAVICON_SVG, THEME_CSS } from "./theme";
 
-function AccountArea() {
-  const signedIn = useSignedIn();
-  if (!signedIn) return null;
-  return (
-    <div class="flex flex-wrap items-center gap-3">
-      <span class="text-lg text-ink-muted">{signedIn.name}</span>
-      <Button onClick={signOutLocally}>Sign out</Button>
-    </div>
-  );
+// Puts our icon on the browser tab (once).
+function useFavicon() {
+  useEffect(() => {
+    let link = document.querySelector<HTMLLinkElement>("link[rel='icon']");
+    if (!link) {
+      link = document.createElement("link");
+      link.rel = "icon";
+      document.head.appendChild(link);
+    }
+    link.href = FAVICON_SVG;
+  }, []);
 }
 
 export function Layout({ children }: { children: ComponentChildren }) {
+  useFavicon();
   return (
-    <main class="mx-auto flex min-h-dvh w-full max-w-3xl flex-col gap-6 p-6 text-ink">
-      <header class="flex flex-wrap items-center justify-between gap-4">
-        <h1 class="text-3xl font-bold">Equity Picks</h1>
-        <AccountArea />
-      </header>
+    <>
+      <style dangerouslySetInnerHTML={{ __html: THEME_CSS }} />
       {children}
-    </main>
+    </>
   );
 }

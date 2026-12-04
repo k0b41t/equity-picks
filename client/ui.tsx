@@ -1,75 +1,64 @@
 // client/ui.tsx — small building blocks (buttons, text boxes, messages)
 // styled for a projected classroom screen.
 //
-// Why not Spacefast's built-in kit? Its components use 14px text, and SPEC.md
-// says nothing smaller than 12pt (16px). These use 18px text or larger, thick
-// focus outlines for keyboard users, and real HTML elements so screen readers
+// Their look comes from client/theme.ts (the "ep-…" classes), so they match
+// whichever mood they sit in: the dark Pick stage or the light Classes paper.
+// Text is 18px or larger (SPEC.md: nothing under 12pt), focus outlines are
+// thick for keyboard users, and they're real HTML elements so screen readers
 // understand them.
 import type { ComponentChildren, JSX } from "preact";
 import { useEffect, useState } from "preact/hooks";
 
 // Joins class names, skipping empty ones.
-function cx(...parts: (string | false | null | undefined)[]): string {
+export function cx(...parts: (string | false | null | undefined)[]): string {
   return parts.filter(Boolean).join(" ");
 }
 
-// The outline shown when something has keyboard focus.
-const FOCUS = "focus-visible:outline-4 focus-visible:outline-offset-2 focus-visible:outline-accent";
-
 type ButtonProps = JSX.ButtonHTMLAttributes<HTMLButtonElement> & {
-  variant?: "primary" | "secondary" | "danger";
+  variant?: "primary" | "secondary" | "danger" | "danger-solid";
   big?: boolean;
 };
 
+// A pill-shaped button. primary = filled, secondary = outlined,
+// danger = maroon outline, danger-solid = filled maroon (for "Yes, delete").
 export function Button({ variant = "secondary", big = false, class: extra, ...rest }: ButtonProps) {
   const look = {
-    primary: "bg-accent text-white border-accent",
-    secondary: "bg-surface text-ink border-ink-muted",
-    danger: "bg-danger text-white border-danger",
+    primary: "is-primary",
+    secondary: "",
+    danger: "is-danger",
+    "danger-solid": "is-danger is-solid",
   }[variant];
   return (
     <button
       type="button"
       {...rest}
-      class={cx(
-        "rounded-lg border-2 font-semibold disabled:cursor-not-allowed disabled:opacity-50",
-        big ? "px-8 py-4 text-3xl" : "px-4 py-2 text-lg",
-        look,
-        FOCUS,
-        typeof extra === "string" && extra,
-      )}
+      class={cx("ep-btn", look, big && "is-big", typeof extra === "string" && extra)}
     />
   );
 }
 
-// Shared look for text boxes, big text areas and dropdowns.
-const FIELD = cx(
-  "w-full rounded-lg border-2 border-ink-muted bg-surface px-3 py-2 text-lg text-ink",
-  FOCUS,
-);
-
+// Text boxes and dropdowns. `title` makes a big italic heading-style box
+// (used for class names).
 export function TextInput({ class: extra, ...rest }: JSX.InputHTMLAttributes<HTMLInputElement>) {
-  return <input type="text" {...rest} class={cx(FIELD, typeof extra === "string" && extra)} />;
+  return <input type="text" {...rest} class={cx("ep-input", typeof extra === "string" && extra)} />;
 }
 
+// A names box drawn like lined notebook paper, one name per line.
 export function TextArea({ class: extra, ...rest }: JSX.TextareaHTMLAttributes<HTMLTextAreaElement>) {
-  return <textarea {...rest} class={cx(FIELD, "min-h-40", typeof extra === "string" && extra)} />;
+  return <textarea {...rest} class={cx("ep-lined", typeof extra === "string" && extra)} />;
 }
 
 export function SelectBox({ class: extra, ...rest }: JSX.SelectHTMLAttributes<HTMLSelectElement>) {
-  return <select {...rest} class={cx(FIELD, typeof extra === "string" && extra)} />;
+  return <select {...rest} class={cx("ep-input", typeof extra === "string" && extra)} />;
 }
 
-// A label above a control, with an optional hint underneath the label.
+// A small uppercase label above a control, with an optional hint under it.
 export function Field(props: { label: string; htmlFor: string; hint?: string; children: ComponentChildren }) {
-  const hintId = props.hint ? `${props.htmlFor}-hint` : undefined;
   return (
-    <div class="flex flex-col gap-1">
-      <label for={props.htmlFor} class="text-lg font-semibold">
-        {props.label}
-      </label>
+    <div class="ep-field">
+      <label for={props.htmlFor}>{props.label}</label>
       {props.hint && (
-        <p id={hintId} class="text-base text-ink-muted">
+        <p id={`${props.htmlFor}-hint`} class="ep-hint">
           {props.hint}
         </p>
       )}
@@ -78,28 +67,28 @@ export function Field(props: { label: string; htmlFor: string; hint?: string; ch
   );
 }
 
-// A message box. Uses an icon word (not just color) so it's clear without color.
-// Errors are announced by screen readers right away (role="alert");
-// success messages politely (role="status").
+// A message box. Starts with a word ("Problem:", "Done:", "Note:") so it's
+// clear without color. Errors are announced by screen readers right away
+// (role="alert"); other messages politely (role="status").
 export function Message(props: { tone: "error" | "success" | "info"; children: ComponentChildren }) {
   const look = {
-    error: { box: "border-danger", label: "Problem:", role: "alert" as const },
-    success: { box: "border-success", label: "Done:", role: "status" as const },
-    info: { box: "border-accent", label: "Note:", role: "status" as const },
+    error: { label: "Problem:", role: "alert" as const },
+    success: { label: "Done:", role: "status" as const },
+    info: { label: "Note:", role: "status" as const },
   }[props.tone];
   return (
-    <div role={look.role} class={cx("rounded-lg border-l-8 bg-surface p-3 text-lg", look.box)}>
+    <div role={look.role} class={cx("ep-msg", props.tone === "error" && "is-error")}>
       <strong>{look.label}</strong> {props.children}
     </div>
   );
 }
 
-// A white panel with a heading.
+// A section with a heavy rule and a serif heading.
 export function Panel(props: { title: string; children: ComponentChildren; headingLevel?: 2 | 3 }) {
   const Heading = props.headingLevel === 3 ? "h3" : "h2";
   return (
-    <section class="flex flex-col gap-4 rounded-xl border-2 border-line bg-surface p-5">
-      <Heading class="text-2xl font-bold">{props.title}</Heading>
+    <section class="ep-panel">
+      <Heading>{props.title}</Heading>
       {props.children}
     </section>
   );

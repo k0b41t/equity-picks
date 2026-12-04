@@ -56,7 +56,7 @@ export function GoogleSignIn() {
         });
         google.accounts.id.renderButton(buttonHost.current, {
           type: "standard",
-          theme: "filled_blue",
+          theme: "outline", // a white button reads well on the dark maroon page
           size: "large",
           text: "signin_with",
           shape: "rectangular",

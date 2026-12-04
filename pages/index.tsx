@@ -10,9 +10,9 @@
 import { useEffect } from "preact/hooks";
 import { api } from "../client/api";
 import { GoogleSignIn } from "../client/GoogleSignIn";
+import { Header } from "../client/Header";
 import { signOutLocally, useSignedIn } from "../client/session";
 import { TeacherHome } from "../client/TeacherHome";
-import { Panel } from "../client/ui";
 import { TEACHER_EMAIL_DOMAIN } from "../shared/teachers";
 
 export default function HomePage() {
@@ -21,15 +21,26 @@ export default function HomePage() {
   return <CheckedHome />;
 }
 
+// The signed-out page, on the dark stage. The row of marks is decoration
+// (a little tally, half gold) that hints at what the app does.
 function Welcome() {
   return (
-    <Panel title="Welcome, teachers!">
-      <p class="text-xl">Call on every student fairly — no repeats until everyone's had a turn.</p>
-      <p class="text-xl">
-        Sign in with your <strong>@{TEACHER_EMAIL_DOMAIN}</strong> Google account to get started.
-      </p>
-      <GoogleSignIn />
-    </Panel>
+    <div class="ep-screen ep-stage">
+      <Header />
+      <section class="ep-welcome" aria-labelledby="welcome-title">
+        <h2 id="welcome-title">
+          Every student. <i>Every</i> turn.
+        </h2>
+        <p>Call on your class fairly — nobody gets picked twice until everyone's had a turn.</p>
+        <div class="ep-marks" aria-hidden="true">
+          {Array.from({ length: 16 }, (_, i) => (
+            <i key={i} class={i < 9 ? "is-done" : i === 9 ? "is-now" : ""} />
+          ))}
+        </div>
+        <p class="ep-label">Sign in with your @{TEACHER_EMAIL_DOMAIN} Google account</p>
+        <GoogleSignIn />
+      </section>
+    </div>
   );
 }
 
@@ -42,6 +53,12 @@ function CheckedHome() {
     if (expired) signOutLocally(); // pass expired: back to the welcome screen
   }, [expired]);
 
-  if (me === undefined || expired) return <p class="text-lg">Loading…</p>;
+  if (me === undefined || expired) {
+    return (
+      <div class="ep-screen ep-stage">
+        <p class="ep-quiet">Loading…</p>
+      </div>
+    );
+  }
   return <TeacherHome />;
 }

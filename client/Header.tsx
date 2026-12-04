@@ -1,0 +1,29 @@
+// client/Header.tsx — the strip across the top of every screen.
+//
+// Left: the "Equity Picks" wordmark. Middle (optional): whatever the screen
+// passes in as `nav` — the Pick / Classes tabs. Right: who's signed in and a
+// "Sign out" button. Colors come from the screen's mood (stage or paper),
+// set in client/theme.ts.
+import type { ComponentChildren } from "preact";
+import { signOutLocally, useSignedIn } from "./session";
+
+export function Header(props: { nav?: ComponentChildren }) {
+  const signedIn = useSignedIn();
+  return (
+    <header class="ep-top">
+      <h1 class="ep-mark">
+        Equity <i>Picks</i>
+        <span aria-hidden="true">✳</span>
+      </h1>
+      {props.nav}
+      {signedIn && (
+        <div class="ep-who">
+          <span>{signedIn.name}</span>
+          <button type="button" class="ep-linkbtn" onClick={signOutLocally}>
+            Sign out
+          </button>
+        </div>
+      )}
+    </header>
+  );
+}
