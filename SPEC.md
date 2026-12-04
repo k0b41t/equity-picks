@@ -110,6 +110,11 @@ This file describes *what* we build. `CLAUDE.md` describes *how* we work.
   tray on the Pick screen (chalk-written names, a tally counted in fives with
   a slash) and a cork bulletin board of pinned index cards on the Classes
   screen; its own fonts (Kalam, Fredericka the Great).
+  **Comic Book** (2026-12-04): a pop-art comic page on the Pick screen (yellow
+  sunburst and halftone dots, the name in an inked panel, a caption box, a
+  speech bubble, a starburst PICK! button) and a newsprint page of inked
+  panels on the Classes screen; its own fonts (Bangers, Comic Neue). All
+  original art: no real comic characters or publisher marks.
 - **Decorations:** Snowfall, Twinkling lights, Falling leaves (more on
   request); none ticked means no decorations. They sit behind everything on both screens, never
   cover the name or buttons, are hidden from screen readers, never flash
