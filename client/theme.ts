@@ -44,10 +44,11 @@ export const THEME_CSS = String.raw`
 }
 html,body{margin:0;background:var(--night)}
 .ep-screen{min-height:100dvh;display:flex;flex-direction:column;font-family:var(--sans);font-size:20px;line-height:1.4;color:var(--fg)}
-.ep-screen *{box-sizing:border-box}
-.ep-screen :is(h1,h2,h3,p,ul){margin:0}
-.ep-screen :is(button,input,select,textarea){font:inherit;color:inherit}
-.ep-screen :focus-visible{outline:4px solid var(--focus);outline-offset:4px;border-radius:6px}
+/* Resets use :where() so they never outrank the styles below. */
+:where(.ep-screen) *{box-sizing:border-box}
+:where(.ep-screen) :where(h1,h2,h3,p,ul){margin:0}
+:where(.ep-screen) :where(button,input,select,textarea){font:inherit;color:inherit}
+:where(.ep-screen) :focus-visible{outline:4px solid var(--focus);outline-offset:4px}
 
 /* The dark stage: two soft maroon glows and a little film grain. */
 .ep-stage{
@@ -121,7 +122,7 @@ html,body{margin:0;background:var(--night)}
 .ep-pick:disabled{cursor:wait}
 .ep-pick .ep-pick-word{font-family:var(--serif);font-style:italic;font-weight:900;font-size:56px;line-height:1;letter-spacing:-.02em}
 .ep-pick .ep-pick-key{font-family:var(--mono);font-size:16px;letter-spacing:.2em;margin-top:6px;border-top:2px solid var(--night);padding-top:4px}
-.ep-stage :focus-visible.ep-pick{outline-offset:12px}
+.ep-pick:focus-visible{outline-offset:12px}
 @keyframes ep-spin{to{transform:rotate(360deg)}}
 
 /* The tally along the bottom: one mark per student. */

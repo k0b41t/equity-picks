@@ -1,15 +1,19 @@
 // client/Picker.tsx — the "Pick" screen, made to be projected in class.
 //
-//   1. Choose a class from the dropdown.
-//   2. Press "Pick a student" (or the Space bar / Enter key).
-//   3. The chosen name appears in the big "Selected" box.
+//   1. Choose a class from the big italic class line at the top.
+//   2. Press the gold "Pick" coin (or the Space bar / Enter key).
+//   3. The chosen name appears huge under "Now calling".
+// Along the bottom, the tally shows one mark per student: gold once they've
+// had a turn this round (no names, just marks), with "called" and "to go"
+// counts beside it.
 // The server does the picking and saves progress, so the fairness carries on
 // after a refresh, on another computer, or the next day. Absent student?
 // Just pick again — they count as picked (see SPEC.md).
+// The look of every piece here lives in client/theme.ts (the "ep-…" classes).
 import { useEffect, useRef, useState } from "preact/hooks";
 import { api, errorMessage } from "./api";
 import { useSession } from "./session";
-import { Button, Field, Message, SelectBox, useRemembered } from "./ui";
+import { Button, Message, cx, useRemembered } from "./ui";
 
 export function Picker(props: {
   classId: string;
@@ -18,25 +22,29 @@ export function Picker(props: {
 }) {
   const session = useSession();
   const classes = api.useQuery("myClasses", session);
-  if (classes === undefined) return <p class="text-lg">Loading your classes…</p>;
+  if (classes === undefined) return <p class="ep-quiet">Loading your classes…</p>;
 
   if (classes.length === 0) {
     return (
-      <div class="flex flex-col items-start gap-4">
-        <p class="text-2xl">Welcome! Start by adding your first class.</p>
-        <Button variant="primary" onClick={props.onManageClasses}>
-          Add a class
+      <section class="ep-empty" aria-labelledby="empty-title">
+        <h2 id="empty-title">
+          Welcome. <i>Let's add a class.</i>
+        </h2>
+        <Button variant="primary" big onClick={props.onManageClasses}>
+          Add your first class
         </Button>
-      </div>
+      </section>
     );
   }
 
   const known = classes.some((c) => c.id === props.classId);
   return (
-    <div class="flex flex-col gap-6">
-      <div class="max-w-xl">
-        <Field label="Class" htmlFor="pick-class">
-          <SelectBox
+    <>
+      <div class="ep-classline">
+        {/* The class chooser: a real dropdown, styled as a big italic line. */}
+        <label class="ep-classpick">
+          <span class="ep-sr">Class</span>
+          <select
             id="pick-class"
             value={known ? props.classId : ""}
             onChange={(e) => props.onClassChange(e.currentTarget.value)}
@@ -47,12 +55,20 @@ export function Picker(props: {
                 {c.name}
               </option>
             ))}
-          </SelectBox>
-        </Field>
+          </select>
+        </label>
+        <span class="ep-meta">No repeats until everyone's had a turn</span>
       </div>
       {known && <PickPanel key={props.classId} classId={props.classId} onManageClasses={props.onManageClasses} />}
-    </div>
+    </>
   );
+}
+
+// Very long names get a smaller size so they still fit on the screen.
+function nameSize(name: string): string {
+  if (name.length > 22) return "is-xlong";
+  if (name.length > 13) return "is-long";
+  return "";
 }
 
 function PickPanel(props: { classId: string; onManageClasses: () => void }) {
@@ -97,71 +113,111 @@ function PickPanel(props: { classId: string; onManageClasses: () => void }) {
   // Put keyboard focus on the Pick button when a class opens.
   useEffect(() => document.getElementById("pick-button")?.focus(), [view === undefined]);
 
-  if (view === undefined) return <p class="text-lg">Loading class…</p>;
-  if (view === null) return <Message tone="info">That class no longer exists. Choose another class.</Message>;
-
-  const total = view.students.length;
-  if (total === 0) {
+  if (view === undefined) return <p class="ep-quiet">Loading class…</p>;
+  if (view === null) {
     return (
-      <div class="flex flex-col items-start gap-4">
-        <p class="text-2xl">This class has no students yet.</p>
-        <Button variant="primary" onClick={props.onManageClasses}>
-          Add students
-        </Button>
+      <div class="ep-empty">
+        <Message tone="info">That class no longer exists. Choose another class.</Message>
       </div>
     );
   }
 
-  return (
-    <div class="flex flex-col gap-6">
-      {/* The big "Selected" display. aria-live makes screen readers read each new name. */}
-      <section
-        aria-labelledby="selected-label"
-        class="flex min-h-64 flex-col items-center justify-center gap-2 rounded-2xl border-4 border-ink bg-surface p-8 text-center"
-      >
-        <h2 id="selected-label" class="text-2xl font-semibold uppercase tracking-wide text-ink-muted">
-          Selected
+  const total = view.students.length;
+  if (total === 0) {
+    return (
+      <section class="ep-empty" aria-labelledby="nobody-title">
+        <h2 id="nobody-title">
+          No students <i>yet.</i>
         </h2>
-        <p aria-live="polite" aria-atomic="true" class="text-6xl font-bold break-words sm:text-8xl">
-          {view.selected ?? <span class="text-4xl font-semibold text-ink-muted">Press Pick to start</span>}
+        <Button variant="primary" big onClick={props.onManageClasses}>
+          Add students
+        </Button>
+      </section>
+    );
+  }
+
+  // How far through this round we are. "called" counts the person showing now.
+  const called = total - view.leftThisRound;
+
+  return (
+    <>
+      {/* The middle of the stage. aria-live makes screen readers read each new name. */}
+      <section class="ep-callout" aria-labelledby="now-label">
+        {/* A huge outlined number behind everything: picks so far this round. */}
+        <div class="ep-ghost" aria-hidden="true">
+          {called}
+        </div>
+        <h2 id="now-label" class="ep-label ep-now">
+          Now calling
+        </h2>
+        <p aria-live="polite" aria-atomic="true" class={cx("ep-name", view.selected && nameSize(view.selected))}>
+          {view.selected ?? <span class="ep-waiting">Press Pick to start.</span>}
         </p>
+        {showUpNext && view.upNext && (
+          <p class="ep-then">
+            <span class="ep-label">then</span>
+            <b>{view.upNext}</b>
+          </p>
+        )}
+        {error && (
+          <div style="margin-top:20px;max-width:640px">
+            <Message tone="error">{error}</Message>
+          </div>
+        )}
+
+        {/* The Pick button: a gold coin, ringed by a slowly turning motto. */}
+        <div class="ep-coin">
+          <svg viewBox="0 0 250 250" aria-hidden="true">
+            <defs>
+              <path id="ep-ring" d="M125,125 m-108,0 a108,108 0 1,1 216,0 a108,108 0 1,1 -216,0" />
+            </defs>
+            <text>
+              <textPath href="#ep-ring">EVERYONE GETS A TURN ✳ EVERYONE GETS A TURN ✳</textPath>
+            </text>
+          </svg>
+          <button
+            id="pick-button"
+            type="button"
+            class="ep-pick"
+            onClick={pickStudent}
+            disabled={busy}
+            aria-label={busy ? "Picking…" : "Pick a student (or press Space)"}
+          >
+            <span class="ep-pick-word">{busy ? "…" : "Pick"}</span>
+            <span class="ep-pick-key">space</span>
+          </button>
+        </div>
       </section>
 
-      <div class="flex flex-wrap items-center gap-4">
-        <Button id="pick-button" variant="primary" big onClick={pickStudent} disabled={busy}>
-          {busy ? "Picking…" : "Pick a student"}
-        </Button>
-        <p class="text-lg text-ink-muted">
-          or press <kbd class="rounded border-2 border-line px-2 font-mono">Space</kbd>
+      {/* The tally: one mark per student this round. Screen readers get the sentence instead. */}
+      <section class="ep-tally" aria-label="This round">
+        <p class="ep-count">
+          <b>{called}</b>called
         </p>
-      </div>
-      {error && <Message tone="error">{error}</Message>}
-
-      <div class="flex flex-wrap items-center justify-between gap-4 border-t-2 border-line pt-4">
-        {/* The "Up next" on/off switch: a real checkbox, announced as a switch. */}
-        <label class="flex cursor-pointer items-center gap-3 text-xl">
-          <input
-            type="checkbox"
+        <div class="ep-marks" role="img" aria-label={`${called} of ${total} students called this round`}>
+          {view.students.map((s, i) => (
+            <i
+              key={s.id}
+              class={i < called - 1 ? "is-done" : i === called - 1 && view.selected ? "is-now" : i < called ? "is-done" : ""}
+            />
+          ))}
+        </div>
+        <p class="ep-count is-right">
+          <b>{view.leftThisRound}</b>to go
+        </p>
+        <div class="ep-tally-foot">
+          {/* The "Up next" on/off switch, announced as a switch. */}
+          <button
+            type="button"
             role="switch"
-            checked={showUpNext}
-            onChange={(e) => setShowUpNext(e.currentTarget.checked)}
-            class="size-6 cursor-pointer accent-accent focus-visible:outline-4 focus-visible:outline-offset-2 focus-visible:outline-accent"
-          />
-          Show who's up next
-        </label>
-        <p class="text-xl">
-          {view.leftThisRound} of {total} still to go this round
-        </p>
-      </div>
-
-      {showUpNext && (
-        <section aria-labelledby="up-next-label" class="rounded-2xl border-2 border-ink-muted bg-surface p-5 text-center">
-          <h2 id="up-next-label" class="text-xl font-semibold uppercase tracking-wide text-ink-muted">
-            Up next
-          </h2>
-          <p class="text-4xl font-bold break-words">{view.upNext}</p>
-        </section>
-      )}
-    </div>
+            aria-checked={showUpNext}
+            class="ep-switch"
+            onClick={() => setShowUpNext(!showUpNext)}
+          >
+            Show who's up next · <b>{showUpNext ? "on" : "off"}</b>
+          </button>
+        </div>
+      </section>
+    </>
   );
 }
