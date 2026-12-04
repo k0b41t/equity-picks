@@ -133,7 +133,11 @@ This file describes *what* we build. `CLAUDE.md` describes *how* we work.
   with sun streaks, palm silhouettes, a neon-sign Pick button, a text-message
   "then", neon-pill tally) and pastel Art Deco "Ocean Drive by day" on the
   Classes screen; its own fonts (Anton, Pacifico). Original design: no game
-  logos, names or artwork.
+  logos, names or artwork. Its Pick-screen background is the teacher's own
+  sunset image (`backgrounds/neon-coast.webp`, 1920×1080 WebP, ~155 KB),
+  downloaded only while the theme is in use. Background images for themes
+  live in `backgrounds/`: 16:9, WebP, under ~300 KB, calm where the name
+  card and Pick button sit.
 - **Decorations:** Snowfall, Twinkling lights, Falling leaves (more on
   request); none ticked means no decorations. They sit behind everything on both screens, never
   cover the name or buttons, are hidden from screen readers, never flash

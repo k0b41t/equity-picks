@@ -1,14 +1,16 @@
 // client/themes/neon-coast.ts — "Neon Coast": a tropical neon city at sunset.
 //
 // (An original design in the spirit of Miami-style neon nights: no logos,
-// names or artwork from any game or film.)
+// names or artwork from any game or film. The background is the teacher's
+// own image.)
 //
-// THE PICK STAGE (sunset): a purple-to-pink-to-gold sky with a low glowing
-// sun; an Art Deco hotel skyline with neon trim and lit windows on the
-// horizon; the ocean along the bottom with sun streaks on the water; palm
-// silhouettes framing both edges. The name sits on dark glass (fading out to
-// the right, so the sunset shows) with Art Deco corners, in tall bold letters with a hot-pink neon glow, under a
-// script "neon sign" label. "Then …" arrives like a text message on a phone,
+// THE PICK STAGE (sunset): the teacher's own sunset image (made in
+// Midjourney): a striped sun setting behind a city skyline over the water,
+// with palm silhouettes on the left. It lives in backgrounds/neon-coast.webp
+// (1920x1080, about 155 KB) and only downloads while this theme is in use.
+// The name sits on dark glass (fading out to the right, so the sunset
+// shows) with Art Deco corners, in tall bold letters with a hot-pink neon
+// glow, under a script "neon sign" label. "Then …" arrives like a text message on a phone,
 // the Pick button is a neon-tube sign, and the tally is a strip of glowing
 // neon pills.
 // THE CLASSES PAPER (Ocean Drive by day): pastel pink-and-mint Art Deco
@@ -27,67 +29,6 @@
 import { themeScope } from "./scope";
 
 const t = themeScope("neon-coast");
-
-const svg = (w: number, h: number, body: string) =>
-  `url("data:image/svg+xml,${encodeURIComponent(
-    `<svg xmlns='http://www.w3.org/2000/svg' width='${w}' height='${h}' viewBox='0 0 ${w} ${h}'>${body}</svg>`,
-  )}")`;
-
-// A palm tree silhouette: a gently curved trunk and drooping fronds.
-function palm(flip: boolean): string {
-  const fronds = [
-    "M150 70C110 40 60 40 20 70C60 58 100 60 150 76Z",
-    "M150 70C120 20 80 0 40 4C80 18 112 40 148 78Z",
-    "M150 70C160 20 190 -2 236 2C196 16 168 40 154 78Z",
-    "M150 70C200 40 250 44 290 74C250 62 204 62 152 78Z",
-    "M150 72C120 90 92 130 86 170C104 130 128 104 152 82Z",
-    "M152 72C190 92 214 130 216 168C200 130 178 104 150 82Z",
-    "M150 70C140 30 150 8 166 0C158 26 156 46 154 76Z",
-  ].map((d) => `<path d='${d}'/>`).join("");
-  const trunk = "<path d='M142 76C138 200 120 330 96 470H124C142 330 158 200 160 76Z'/>";
-  const rings = Array.from({ length: 12 }, (_, i) => {
-    const y = 110 + i * 30;
-    return `<path d='M${130 - i * 2.2} ${y}q14 6 30 0' stroke='#000' stroke-opacity='.25' fill='none' stroke-width='3'/>`;
-  }).join("");
-  return svg(300, 470, `<g fill='#1a0b2e' ${flip ? "transform='translate(300 0) scale(-1 1)'" : ""}>${fronds}${trunk}${rings}</g>`);
-}
-
-// The Art Deco skyline: stepped hotel towers with vertical fins, neon trim
-// along the rooflines, and a scatter of lit windows. It repeats sideways.
-function skyline(): string {
-  const towers: string[] = [];
-  const trims: string[] = [];
-  const windows: string[] = [];
-  const neon = ["#ff4fa3", "#3ff0d8", "#ffc24b"];
-  const plan = [
-    [0, 110, 90], [90, 150, 70], [160, 90, 110], [270, 170, 80], [350, 120, 120],
-    [470, 190, 70], [540, 100, 100], [640, 160, 90], [730, 130, 110], [840, 180, 80],
-    [920, 110, 120], [1040, 150, 90], [1130, 120, 70],
-  ];
-  plan.forEach(([x, h, w], i) => {
-    const top = 220 - h;
-    // body, a stepped crown, and a center fin
-    towers.push(`<rect x='${x}' y='${top}' width='${w}' height='${h}'/>`);
-    towers.push(`<rect x='${x + w * 0.15}' y='${top - 14}' width='${w * 0.7}' height='14'/>`);
-    towers.push(`<rect x='${x + w * 0.32}' y='${top - 26}' width='${w * 0.36}' height='12'/>`);
-    towers.push(`<rect x='${x + w * 0.46}' y='${top - 46}' width='${w * 0.08}' height='20'/>`);
-    trims.push(`<rect x='${x + 4}' y='${top + 6}' width='${w - 8}' height='3' fill='${neon[i % 3]}'/>`);
-    trims.push(`<rect x='${x + w * 0.15}' y='${top - 14}' width='${w * 0.7}' height='2' fill='${neon[(i + 1) % 3]}'/>`);
-    for (let r = 0; r < Math.floor((h - 24) / 18); r++) {
-      for (let c = 0; c < Math.floor((w - 12) / 14); c++) {
-        if ((r * 7 + c * 3 + i) % 5 === 0) {
-          windows.push(`<rect x='${x + 8 + c * 14}' y='${top + 20 + r * 18}' width='6' height='8'/>`);
-        }
-      }
-    }
-  });
-  return svg(1200, 220,
-    `<g fill='#241238'>${towers.join("")}</g><g>${trims.join("")}</g><g fill='#ffd27a' fill-opacity='.85'>${windows.join("")}</g>`);
-}
-
-const PALM_LEFT = palm(false);
-const PALM_RIGHT = palm(true);
-const SKYLINE = skyline();
 
 export const NEON_COAST_CSS = String.raw`
 @font-face{font-family:"Anton";src:url(/fonts/anton.woff2) format("woff2");font-weight:400;font-display:swap}
@@ -108,25 +49,16 @@ ${t} .ep-stage{
   --mark-done:var(--nc-pink); --mark-now:var(--nc-aqua);
   --ring:var(--nc-gold);
   --coin:var(--nc-night); --on-coin:#fff;
-  /* The sky: night purple at the top, hot pink, then gold at the horizon,
-     with a big soft sun sinking behind the skyline. */
+  /* The teacher's sunset image (backgrounds/neon-coast.webp), filling the
+     screen. Under it, a sunset-colored gradient shows for the moment while
+     the image loads (or if it can't load). */
   --stage-bg:
-    radial-gradient(30vh 30vh at 70% 80%,#fff3c4 0%,#ffcf6b 34%,rgba(255,140,90,.0) 72%),
-    linear-gradient(180deg,#2a0f4d 0%,#5b1a6e 28%,#b8326f 52%,#ff6f61 70%,#ffb15e 82%,#ffcf6b 86%);
+    url(/backgrounds/neon-coast.webp) 60% 100%/cover no-repeat,
+    linear-gradient(180deg,#232552 0%,#4a1f66 40%,#c2186b 72%,#3a0f3f 100%);
 }
-/* The horizon: the Art Deco skyline, with the palms framing both edges. */
-${t} .ep-stage::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;
-  background:
-    ${PALM_LEFT} left -40px bottom 6vh/auto min(78vh,600px) no-repeat,
-    ${PALM_RIGHT} right -50px bottom 5vh/auto min(70vh,540px) no-repeat,
-    ${SKYLINE} left bottom 14vh/auto min(26vh,220px) repeat-x}
-/* The ocean along the bottom, with sun streaks on the water. (Replaces
-   Roll Call's film grain.) */
-${t} .ep-stage::after{inset:auto 0 0 0;height:14.5vh;opacity:1;mix-blend-mode:normal;
-  background:
-    repeating-linear-gradient(180deg,transparent 0 5px,rgba(255,207,107,.55) 5px 7px,transparent 7px 13px) 70% 0/22vw 100% no-repeat,
-    repeating-linear-gradient(180deg,transparent 0 9px,rgba(255,79,163,.35) 9px 10px,transparent 10px 18px) 70% 0/46vw 100% no-repeat,
-    linear-gradient(180deg,#3b2470 0%,#1d1650 50%,#0e0c33 100%)}
+/* The image already has the palms, skyline and water, so Roll Call's film
+   grain is turned off. */
+${t} .ep-stage::after{display:none}
 
 /* Header: the wordmark as a neon script sign. */
 ${t} .ep-stage .ep-top{background:linear-gradient(180deg,rgba(22,10,43,.55),transparent);padding-bottom:10px}
@@ -151,8 +83,8 @@ ${t} .ep-stage .ep-meta{color:var(--nc-gold)}
 /* The card: dark glass behind the name, fading out to the right so the
    sunset, skyline and palms show through; Art Deco stepped corners in gold. */
 ${t} .ep-stage .ep-callout{position:relative;margin:min(12px,1.4vh) 0 0;padding:min(16px,2vh) 44px min(16px,2vh) 84px;
-  background:linear-gradient(90deg,rgba(22,10,43,.86) 0%,rgba(22,10,43,.8) 52%,rgba(22,10,43,.35) 72%,transparent 86%);
-  border-top:2px solid;border-bottom:2px solid;border-image:linear-gradient(90deg,rgba(255,194,75,.9) 0%,rgba(255,194,75,.6) 55%,transparent 80%) 1}
+  background:linear-gradient(90deg,rgba(22,10,43,.84) 0%,rgba(22,10,43,.72) 38%,rgba(22,10,43,.3) 50%,transparent 60%);
+  border-top:2px solid;border-bottom:2px solid;border-image:linear-gradient(90deg,rgba(255,194,75,.9) 0%,rgba(255,194,75,.6) 40%,transparent 62%) 1}
 ${t} .ep-stage .ep-callout::before,${t} .ep-stage .ep-callout::after{content:"";position:absolute;width:44px;height:44px;pointer-events:none;
   background:
     linear-gradient(var(--nc-gold),var(--nc-gold)) 0 0/44px 3px no-repeat,
@@ -172,7 +104,7 @@ ${t} .ep-stage .ep-now::after{background:var(--nc-aqua);box-shadow:0 0 8px var(-
 /* The name: tall bold letters with a hot-pink neon glow. */
 ${t} .ep-stage .ep-name{font-family:var(--tall);font-weight:400;font-variation-settings:normal;letter-spacing:.02em;line-height:1.02;
   text-transform:uppercase;font-size:clamp(50px,min(11vw,19vh),186px);color:#fff;
-  text-shadow:0 3px 0 rgba(22,10,43,.7),0 0 4px #fff,0 0 14px var(--nc-pink),0 0 34px var(--nc-pink),0 0 60px rgba(255,79,163,.6)}
+  text-shadow:0 0 22px rgba(22,10,43,.85),0 3px 0 rgba(22,10,43,.7),0 0 4px #fff,0 0 14px var(--nc-pink),0 0 34px var(--nc-pink),0 0 60px rgba(255,79,163,.6)}
 ${t} .ep-stage .ep-name.is-long{font-size:clamp(40px,min(7.8vw,13vh),128px)}
 ${t} .ep-stage .ep-name.is-xlong{font-size:clamp(32px,min(5.6vw,9.5vh),94px)}
 ${t} .ep-stage .ep-name .ep-waiting{font-family:var(--script);text-transform:none;font-style:normal;letter-spacing:0;
