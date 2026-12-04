@@ -10,6 +10,7 @@
 import { useEffect, useState } from "preact/hooks";
 import { MAX_STUDENTS_PER_CLASS, parseNameList } from "../shared/roster";
 import { api, errorMessage } from "./api";
+import { useSession } from "./session";
 import { CsvImport, appendNames } from "./CsvImport";
 import { Button, Field, Message, Panel, SelectBox, TextArea, TextInput } from "./ui";
 
@@ -17,7 +18,8 @@ import { Button, Field, Message, Panel, SelectBox, TextArea, TextInput } from ".
 const NEW = "new";
 
 export function ClassManager(props: { classId: string; onClassChange: (id: string) => void }) {
-  const classes = api.useQuery("myClasses");
+  const session = useSession();
+  const classes = api.useQuery("myClasses", session);
   if (classes === undefined) return <p class="text-lg">Loading your classes…</p>;
 
   // No classes yet, or "New class" chosen, or the remembered class is gone.
@@ -61,6 +63,7 @@ export function ClassManager(props: { classId: string; onClassChange: (id: strin
 // Making a new class.
 
 function NewClassForm(props: { onCreated: (id: string) => void }) {
+  const session = useSession();
   const createClass = api.useMutation("createClass");
   const [name, setName] = useState("");
   const [namesText, setNamesText] = useState("");
@@ -74,7 +77,7 @@ function NewClassForm(props: { onCreated: (id: string) => void }) {
     setBusy(true);
     setError("");
     try {
-      const id = await createClass({ name, names });
+      const id = await createClass({ session, name, names });
       props.onCreated(id); // switch to the new class
     } catch (e) {
       setError(errorMessage(e));
@@ -127,7 +130,8 @@ function NewClassForm(props: { onCreated: (id: string) => void }) {
 // Editing an existing class.
 
 function ClassEditor(props: { classId: string; onDeleted: () => void }) {
-  const view = api.useQuery("classView", props.classId);
+  const session = useSession();
+  const view = api.useQuery("classView", session, props.classId);
   if (view === undefined) return <p class="text-lg">Loading class…</p>;
   if (view === null) {
     return <Message tone="info">That class no longer exists. Choose another class.</Message>;
@@ -153,6 +157,7 @@ function ClassEditor(props: { classId: string; onDeleted: () => void }) {
 }
 
 function RenameClass(props: { classId: string; name: string }) {
+  const session = useSession();
   const renameClass = api.useMutation("renameClass");
   const [name, setName] = useState(props.name);
   const [status, setStatus] = useState<{ tone: "error" | "success"; text: string } | null>(null);
@@ -161,7 +166,7 @@ function RenameClass(props: { classId: string; name: string }) {
   async function save(event: Event) {
     event.preventDefault();
     try {
-      await renameClass({ classId: props.classId, name });
+      await renameClass({ session, classId: props.classId, name });
       setStatus({ tone: "success", text: "Class renamed." });
     } catch (e) {
       setStatus({ tone: "error", text: errorMessage(e) });
@@ -195,6 +200,7 @@ function RenameClass(props: { classId: string; name: string }) {
 }
 
 function AddStudents(props: { classId: string; studentCount: number }) {
+  const session = useSession();
   const addStudents = api.useMutation("addStudents");
   const [text, setText] = useState("");
   const [status, setStatus] = useState<{ tone: "error" | "success"; text: string } | null>(null);
@@ -203,7 +209,7 @@ function AddStudents(props: { classId: string; studentCount: number }) {
   async function save(event: Event) {
     event.preventDefault();
     try {
-      await addStudents({ classId: props.classId, names });
+      await addStudents({ session, classId: props.classId, names });
       setText("");
       setStatus({ tone: "success", text: `Added ${names.length} ${names.length === 1 ? "student" : "students"}.` });
     } catch (e) {
@@ -246,6 +252,7 @@ function AddStudents(props: { classId: string; studentCount: number }) {
 
 // One student in the list: edit the name in place, or remove them.
 function StudentRow(props: { id: string; name: string }) {
+  const session = useSession();
   const renameStudent = api.useMutation("renameStudent");
   const removeStudent = api.useMutation("removeStudent");
   const [name, setName] = useState(props.name);
@@ -260,7 +267,7 @@ function StudentRow(props: { id: string; name: string }) {
     event.preventDefault();
     setError("");
     try {
-      await renameStudent({ studentId: props.id, name });
+      await renameStudent({ session, studentId: props.id, name });
     } catch (e) {
       setError(errorMessage(e));
     }
@@ -269,7 +276,7 @@ function StudentRow(props: { id: string; name: string }) {
   async function remove() {
     setError("");
     try {
-      await removeStudent(props.id);
+      await removeStudent({ session, studentId: props.id });
     } catch (e) {
       setError(errorMessage(e));
       setConfirming(false);
@@ -314,13 +321,14 @@ function StudentRow(props: { id: string; name: string }) {
 }
 
 function DeleteClass(props: { classId: string; name: string; count: number; onDeleted: () => void }) {
+  const session = useSession();
   const deleteClass = api.useMutation("deleteClass");
   const [confirming, setConfirming] = useState(false);
   const [error, setError] = useState("");
 
   async function remove() {
     try {
-      await deleteClass(props.classId);
+      await deleteClass({ session, classId: props.classId });
       props.onDeleted();
     } catch (e) {
       setError(errorMessage(e));

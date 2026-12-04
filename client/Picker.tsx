@@ -8,6 +8,7 @@
 // Just pick again — they count as picked (see SPEC.md).
 import { useEffect, useRef, useState } from "preact/hooks";
 import { api, errorMessage } from "./api";
+import { useSession } from "./session";
 import { Button, Field, Message, SelectBox, useRemembered } from "./ui";
 
 export function Picker(props: {
@@ -15,7 +16,8 @@ export function Picker(props: {
   onClassChange: (id: string) => void;
   onManageClasses: () => void;
 }) {
-  const classes = api.useQuery("myClasses");
+  const session = useSession();
+  const classes = api.useQuery("myClasses", session);
   if (classes === undefined) return <p class="text-lg">Loading your classes…</p>;
 
   if (classes.length === 0) {
@@ -54,7 +56,8 @@ export function Picker(props: {
 }
 
 function PickPanel(props: { classId: string; onManageClasses: () => void }) {
-  const view = api.useQuery("classView", props.classId);
+  const session = useSession();
+  const view = api.useQuery("classView", session, props.classId);
   const pick = api.useMutation("pick");
   const [showUpNext, setShowUpNext] = useRemembered("equity-picks:show-up-next", false);
   const [busy, setBusy] = useState(false);
@@ -65,7 +68,7 @@ function PickPanel(props: { classId: string; onManageClasses: () => void }) {
     setBusy(true);
     setError("");
     try {
-      await pick(props.classId);
+      await pick({ session, classId: props.classId });
     } catch (e) {
       setError(errorMessage(e));
     } finally {

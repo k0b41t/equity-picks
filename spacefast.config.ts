@@ -1,7 +1,7 @@
 // spacefast.config.ts — tells Spacefast how to build and run Equity Picks.
 //
-// "zero" is Spacefast's app runtime: it gives us a database, server code,
-// and sign-in. Spacefast reads this file on every build (each push to main).
+// "zero" is Spacefast's app runtime: it gives us a database and server code.
+// Spacefast reads this file on every build (each push to main).
 import { defineConfig } from "spacefast/config";
 
 export default defineConfig({
@@ -13,15 +13,6 @@ export default defineConfig({
     // Shared page layout (header, sign-in area) wrapped around every page.
     client: "client/index.tsx",
   },
-  // App sign-in: Google only, through Spacefast's own Google app ("managed").
-  // Who may actually use the app (@orangeusd.org only) is checked by our
-  // server code in server/access.ts, not here.
-  users: {
-    enabled: true,
-    providers: {
-      google: { mode: "managed" },
-      gravatar: { enabled: false },
-      spacefast: { enabled: false },
-    },
-  },
+  // Sign-in: teachers use our own Google sign-in app (see server/google.ts).
+  // Spacefast's built-in app sign-in is not used.
 });
