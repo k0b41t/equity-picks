@@ -112,6 +112,21 @@ html,body{margin:0;background:var(--page,var(--night))}
 
 /* The middle: "Now calling", the huge name, "then …", and the Pick coin. */
 .ep-callout{position:relative;flex:1;display:flex;flex-direction:column;justify-content:center;padding:min(16px,2vh) 48px;min-height:0}
+/* The "reels" name reveal (RevealName.tsx), used when a theme sets
+   --ep-reveal: reels. Each letter sits in a window one cell tall; while
+   spinning, its strip slides down from the last random letter to the real one,
+   overshoots a touch and settles. A theme styles the windows. */
+.ep-reels{display:inline}
+/* A word's reels stay together, unless the word alone is wider than the
+   space: then it wraps inside itself rather than spilling out. */
+.ep-reel-word{display:inline-flex;flex-wrap:wrap;max-width:100%;gap:.05em;vertical-align:bottom}
+.ep-reel,.ep-reel-still{display:inline-block;height:1.15em;line-height:1.15em}
+.ep-reel{overflow:hidden;text-align:center}
+.ep-reel-strip{position:relative;display:block}
+.ep-reel-strip > span{display:block;height:1.15em}
+.ep-reel-strip > span + span{position:absolute;left:0;right:0;text-align:center}
+.ep-reel-strip.is-spinning{animation:ep-reel var(--stop) cubic-bezier(.25,.65,.35,1) both}
+@keyframes ep-reel{from{transform:translateY(calc(var(--cells) * -1.15em))}86%{transform:translateY(.12em)}to{transform:translateY(0)}}
 /* The burst layer (one per pick, see Picker.tsx). Hidden by default; a theme
    that wants an effect on each pick shows and animates it. It always sits
    behind the content and never takes clicks; "reduce motion" hides it. */

@@ -84,6 +84,10 @@ This file describes *what* we build. `CLAUDE.md` describes *how* we work.
 - **Name reveal:** when a new name is picked, its letters scramble for about
   half a second before settling. Screen readers hear only the final name, and
   the effect is skipped when the computer's "reduce motion" setting is on.
+  A theme can choose the **reels** reveal instead (agreed 2026-12-04, for
+  Lucky Reels): each letter spins in its own slot-machine window and the
+  reels stop in a random order, not left to right, all done within about
+  1.8 seconds. The same screen-reader and "reduce motion" rules apply.
 
 ## Themes and decorations (agreed 2026-12-04)
 - **Two small buttons at the top right** (signed in): a **Look** menu and a
