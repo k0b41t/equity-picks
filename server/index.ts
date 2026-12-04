@@ -2,15 +2,18 @@
 //
 // Spacefast Zero runs this code on its servers. It declares:
 //   - schema:    the database tables (classes and student names — nothing else)
+//   - actions:   signIn, which checks a Google sign-in and hands out a pass
 //   - queries:   reads the page can ask for
 //   - mutations: changes the page can ask for
 //   - endpoints: plain web addresses (just a health check)
 //
-// Every query and mutation that touches classroom data starts with
-// requireTeacher(ctx), which refuses anyone who isn't signed in with a
-// verified @orangeusd.org Google account. The actual work happens in
+// Sign-in uses our own Google app (see server/google.ts and server/session.ts).
+// Every query and mutation that touches classroom data takes the teacher's
+// session pass and starts with requireTeacher(ctx, session), which refuses
+// anyone without a valid pass. The actual work happens in
 // server/classroom.ts, which also checks that the class belongs to the teacher.
 import {
+  action,
   boolean,
   capsule,
   endpoint,
@@ -23,8 +26,10 @@ import {
   userId,
 } from "@spacefast/zero/server";
 
-import { checkTeacher, requireTeacher } from "./access";
+import { requireTeacher, signer, teacherFromSession, type Session } from "./access";
 import * as classroom from "./classroom";
+import { SIGN_IN_PROBLEMS, checkGoogleIdToken } from "./google";
+import { makeSession } from "./session";
 
 export default capsule({
   name: "Equity Picks",
@@ -48,59 +53,64 @@ export default capsule({
     }).index("by_class", ["classId"]),
   },
 
+  actions: {
+    // Step 2 of signing in: the page sends Google's ID token; if Google
+    // confirms a verified Orange USD account, we hand back a session pass.
+    signIn: action(async (ctx, idToken: string) => {
+      const check = await checkGoogleIdToken(idToken, (url) => fetch(url), Date.now());
+      if (!check.ok) {
+        ctx.log.info("Sign-in refused", { reason: check.reason }); // never logs the token
+        throw new Error(SIGN_IN_PROBLEMS[check.reason]);
+      }
+      const session: Session = await makeSession(check, signer(ctx.crypto), Date.now());
+      return { session, name: check.name, email: check.email };
+    }),
+  },
+
   queries: {
-    // Who am I? The page uses this to show the right screen.
-    // It only ever describes the person asking — never anyone else.
-    me: query(async (ctx) => {
-      const check = checkTeacher(ctx.auth);
-      return {
-        signedIn: ctx.auth.isSignedIn,
-        displayName: ctx.auth.displayName,
-        // Shown back to the person themselves so they can see which account
-        // they used (handy when someone signs in with a personal Gmail).
-        email: ctx.auth.isSignedIn ? ctx.auth.email ?? null : null,
-        allowed: check.allowed,
-        reason: check.allowed ? null : check.reason,
-        // Sign-in details shown on the "Teachers only" screen, so a teacher who
-        // is wrongly turned away can tell us which check failed. Again, only
-        // about the person asking.
-        provider: ctx.auth.provider ?? null,
-        emailVerified: ctx.auth.isSignedIn ? ctx.auth.emailVerified ?? null : null,
-      };
+    // Who am I? Answers for the pass the page sent (never anyone else).
+    me: query(async (ctx, session: Session | null) => {
+      const teacher = await teacherFromSession(ctx, session);
+      return teacher
+        ? { signedIn: true as const, name: teacher.name, email: teacher.email }
+        : { signedIn: false as const };
     }),
 
     // The teacher's classes, A–Z, with how many students each has.
-    myClasses: query(async (ctx) => classroom.listClasses(ctx.db, requireTeacher(ctx))),
+    myClasses: query(async (ctx, session: Session | null) =>
+      classroom.listClasses(ctx.db, await requireTeacher(ctx, session)),
+    ),
 
     // One class: its students, who's selected, and who's up next.
     // Null if the class is gone (or was never this teacher's).
-    classView: query(async (ctx, classId: string) =>
-      classroom.findClassView(ctx.db, requireTeacher(ctx), classId),
+    classView: query(async (ctx, session: Session | null, classId: string) =>
+      classroom.findClassView(ctx.db, await requireTeacher(ctx, session), classId),
     ),
   },
 
+  // Every change carries the teacher's pass as `session`.
   mutations: {
-    createClass: mutation(async (ctx, input: { name: string; names: string[] }) =>
-      classroom.createClass(ctx.db, requireTeacher(ctx), input?.name, input?.names),
+    createClass: mutation(async (ctx, input: { session: Session; name: string; names: string[] }) =>
+      classroom.createClass(ctx.db, await requireTeacher(ctx, input?.session), input?.name, input?.names),
     ),
-    renameClass: mutation(async (ctx, input: { classId: string; name: string }) =>
-      classroom.renameClass(ctx.db, requireTeacher(ctx), input?.classId, input?.name),
+    renameClass: mutation(async (ctx, input: { session: Session; classId: string; name: string }) =>
+      classroom.renameClass(ctx.db, await requireTeacher(ctx, input?.session), input?.classId, input?.name),
     ),
-    deleteClass: mutation(async (ctx, classId: string) =>
-      classroom.deleteClass(ctx.db, requireTeacher(ctx), classId),
+    deleteClass: mutation(async (ctx, input: { session: Session; classId: string }) =>
+      classroom.deleteClass(ctx.db, await requireTeacher(ctx, input?.session), input?.classId),
     ),
-    addStudents: mutation(async (ctx, input: { classId: string; names: string[] }) =>
-      classroom.addStudents(ctx.db, requireTeacher(ctx), input?.classId, input?.names),
+    addStudents: mutation(async (ctx, input: { session: Session; classId: string; names: string[] }) =>
+      classroom.addStudents(ctx.db, await requireTeacher(ctx, input?.session), input?.classId, input?.names),
     ),
-    renameStudent: mutation(async (ctx, input: { studentId: string; name: string }) =>
-      classroom.renameStudent(ctx.db, requireTeacher(ctx), input?.studentId, input?.name),
+    renameStudent: mutation(async (ctx, input: { session: Session; studentId: string; name: string }) =>
+      classroom.renameStudent(ctx.db, await requireTeacher(ctx, input?.session), input?.studentId, input?.name),
     ),
-    removeStudent: mutation(async (ctx, studentId: string) =>
-      classroom.removeStudent(ctx.db, requireTeacher(ctx), studentId),
+    removeStudent: mutation(async (ctx, input: { session: Session; studentId: string }) =>
+      classroom.removeStudent(ctx.db, await requireTeacher(ctx, input?.session), input?.studentId),
     ),
     // Picks the next student in a class and saves the progress.
-    pick: mutation(async (ctx, classId: string) =>
-      classroom.pick(ctx.db, requireTeacher(ctx), classId),
+    pick: mutation(async (ctx, input: { session: Session; classId: string }) =>
+      classroom.pick(ctx.db, await requireTeacher(ctx, input?.session), input?.classId),
     ),
   },
 

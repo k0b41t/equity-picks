@@ -1,11 +1,16 @@
-// shared/teachers.ts — who counts as a teacher.
+// shared/teachers.ts — who counts as a teacher, and our Google sign-in app.
 //
 // This file is shared by the server and the page. The SERVER is what actually
-// enforces the rule (the page can be tampered with in a browser; the server
-// can't). The page only uses it to show friendly messages.
+// enforces the rules (the page can be tampered with in a browser; the server
+// can't). The page only uses it to show friendly messages and Google's button.
 
 // Only Google accounts at this school district may use Equity Picks.
 export const TEACHER_EMAIL_DOMAIN = "orangeusd.org";
+
+// Our own Google sign-in app ("OAuth client"), made in Google Cloud Console.
+// This ID is public — it is meant to appear in web pages. (There is no secret
+// here; the secret that signs our sessions lives in Spacefast, never in code.)
+export const GOOGLE_CLIENT_ID = "PASTE-CLIENT-ID.apps.googleusercontent.com";
 
 // True when an email address ends in "@orangeusd.org" (any capitalization).
 // "someone@orangeusd.org.evil.com" or "x@notorangeusd.org" do NOT count.
