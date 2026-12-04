@@ -43,19 +43,19 @@ export function CsvImport(props: { id: string; onNames: (names: string[]) => voi
   }
 
   return (
-    <div class="flex flex-col gap-3 rounded-lg border-2 border-dashed border-line p-4">
+    <div class="ep-csv">
       <div class="flex flex-wrap items-center gap-3">
         {/* The real file picker is visually hidden; its label is styled as a button. */}
         <input id={props.id} type="file" accept=".csv,text/csv" class="peer sr-only" onChange={readFile} />
         <label
           for={props.id}
-          class="cursor-pointer rounded-lg border-2 border-ink-muted bg-surface px-4 py-2 text-lg font-semibold text-ink peer-focus-visible:outline-4 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-accent"
+          class="ep-btn peer-focus-visible:outline-4 peer-focus-visible:outline-offset-4 peer-focus-visible:outline-[var(--focus)]"
         >
           Upload a CSV file…
         </label>
         <Button onClick={downloadTemplate}>Download CSV template</Button>
       </div>
-      <p class="text-base text-ink-muted">
+      <p class="ep-hint">
         The CSV needs a "name" column (or "first name" and "last name"). Other columns, like student IDs, are ignored.
       </p>
       {status && <Message tone={status.tone}>{status.text}</Message>}

@@ -12,7 +12,7 @@ import { MAX_STUDENTS_PER_CLASS, parseNameList } from "../shared/roster";
 import { api, errorMessage } from "./api";
 import { useSession } from "./session";
 import { CsvImport, appendNames } from "./CsvImport";
-import { Button, Field, Message, Panel, SelectBox, TextArea, TextInput } from "./ui";
+import { Button, Field, Message, Panel, TextArea, TextInput } from "./ui";
 
 // "new" means the "New class" form is showing instead of an existing class.
 const NEW = "new";
@@ -20,41 +20,56 @@ const NEW = "new";
 export function ClassManager(props: { classId: string; onClassChange: (id: string) => void }) {
   const session = useSession();
   const classes = api.useQuery("myClasses", session);
-  if (classes === undefined) return <p class="text-lg">Loading your classes…</p>;
+  if (classes === undefined) return <p class="ep-quiet">Loading your classes…</p>;
 
   // No classes yet, or "New class" chosen, or the remembered class is gone.
   const known = classes.some((c) => c.id === props.classId);
   const showing = known ? props.classId : NEW;
 
+  // Two columns, like a ledger: the list of classes on the left, the chosen
+  // class (or the "New class" form) on the right. On a narrow screen the
+  // columns stack.
   return (
-    <div class="flex flex-col gap-6">
-      <div class="flex flex-wrap items-end gap-3">
-        <div class="min-w-64 flex-1">
-          <Field label="Class to edit" htmlFor="edit-class">
-            <SelectBox
-              id="edit-class"
-              value={showing}
-              onChange={(e) => props.onClassChange(e.currentTarget.value)}
-            >
-              {classes.map((c) => (
-                <option key={c.id} value={c.id}>
-                  {c.name} ({c.studentCount} {c.studentCount === 1 ? "student" : "students"})
-                </option>
-              ))}
-              <option value={NEW}>+ New class…</option>
-            </SelectBox>
-          </Field>
-        </div>
-        {showing !== NEW && (
-          <Button onClick={() => props.onClassChange(NEW)}>+ New class</Button>
+    <div class="ep-ledger">
+      <nav aria-labelledby="classes-title">
+        <h2 id="classes-title" class="ep-big">
+          Your <i>classes</i>
+        </h2>
+        {classes.length > 0 && (
+          <ul class="ep-classlist">
+            {classes.map((c) => (
+              <li key={c.id}>
+                <button
+                  type="button"
+                  aria-current={c.id === showing ? "true" : undefined}
+                  onClick={() => props.onClassChange(c.id)}
+                >
+                  <b>{c.name}</b>
+                  <span>
+                    {c.studentCount} {c.studentCount === 1 ? "student" : "students"}
+                  </span>
+                </button>
+              </li>
+            ))}
+          </ul>
+        )}
+        <button
+          type="button"
+          class="ep-addclass"
+          aria-current={showing === NEW ? "true" : undefined}
+          onClick={() => props.onClassChange(NEW)}
+        >
+          + New class
+        </button>
+      </nav>
+
+      <div class="ep-stack">
+        {showing === NEW ? (
+          <NewClassForm onCreated={props.onClassChange} />
+        ) : (
+          <ClassEditor key={showing} classId={showing} onDeleted={() => props.onClassChange(NEW)} />
         )}
       </div>
-
-      {showing === NEW ? (
-        <NewClassForm onCreated={props.onClassChange} />
-      ) : (
-        <ClassEditor key={showing} classId={showing} onDeleted={() => props.onClassChange(NEW)} />
-      )}
     </div>
   );
 }
@@ -88,10 +103,12 @@ function NewClassForm(props: { onCreated: (id: string) => void }) {
 
   return (
     <Panel title="New class">
-      <form class="flex flex-col gap-4" onSubmit={save}>
+      <form class="ep-stack" style="gap:20px" onSubmit={save}>
         <Field label="Class name" htmlFor="new-class-name" hint='For example "Period 3 Math".'>
           <TextInput
             id="new-class-name"
+            class="is-title"
+            placeholder="Period 3 Math"
             value={name}
             maxLength={60}
             required
@@ -111,7 +128,7 @@ function NewClassForm(props: { onCreated: (id: string) => void }) {
           />
         </Field>
         <CsvImport id="new-class-csv" onNames={(found) => setNamesText(appendNames(namesText, found))} />
-        <p class="text-lg" aria-live="polite">
+        <p aria-live="polite">
           {names.length} {names.length === 1 ? "student" : "students"}
           {names.length > MAX_STUDENTS_PER_CLASS && ` — that's more than the ${MAX_STUDENTS_PER_CLASS} allowed`}
         </p>
@@ -132,19 +149,19 @@ function NewClassForm(props: { onCreated: (id: string) => void }) {
 function ClassEditor(props: { classId: string; onDeleted: () => void }) {
   const session = useSession();
   const view = api.useQuery("classView", session, props.classId);
-  if (view === undefined) return <p class="text-lg">Loading class…</p>;
+  if (view === undefined) return <p class="ep-quiet">Loading class…</p>;
   if (view === null) {
     return <Message tone="info">That class no longer exists. Choose another class.</Message>;
   }
   return (
-    <div class="flex flex-col gap-6">
+    <>
       <RenameClass classId={view.id} name={view.name} />
       <AddStudents classId={view.id} studentCount={view.students.length} />
       <Panel title={`Students (${view.students.length})`}>
         {view.students.length === 0 ? (
-          <p class="text-lg">No students yet. Add some above.</p>
+          <p>No students yet. Add some above.</p>
         ) : (
-          <ul class="flex flex-col gap-2">
+          <ul class="ep-students">
             {view.students.map((s) => (
               <StudentRow key={s.id} id={s.id} name={s.name} />
             ))}
@@ -152,7 +169,7 @@ function ClassEditor(props: { classId: string; onDeleted: () => void }) {
         )}
       </Panel>
       <DeleteClass classId={view.id} name={view.name} count={view.students.length} onDeleted={props.onDeleted} />
-    </div>
+    </>
   );
 }
 
@@ -180,6 +197,7 @@ function RenameClass(props: { classId: string; name: string }) {
           <Field label="Name" htmlFor="rename-class">
             <TextInput
               id="rename-class"
+              class="is-title"
               value={name}
               maxLength={60}
               required
@@ -219,7 +237,7 @@ function AddStudents(props: { classId: string; studentCount: number }) {
 
   return (
     <Panel title="Add students">
-      <form class="flex flex-col gap-4" onSubmit={save}>
+      <form class="ep-stack" style="gap:20px" onSubmit={save}>
         <Field
           label="New student names"
           htmlFor="add-names"
@@ -240,7 +258,7 @@ function AddStudents(props: { classId: string; studentCount: number }) {
           <Button type="submit" variant="primary" disabled={names.length === 0}>
             Add {names.length || ""} {names.length === 1 ? "student" : "students"}
           </Button>
-          <span class="text-lg text-ink-muted">
+          <span class="ep-label">
             {props.studentCount} of {MAX_STUDENTS_PER_CLASS} spots used
           </span>
         </div>
@@ -284,8 +302,8 @@ function StudentRow(props: { id: string; name: string }) {
   }
 
   return (
-    <li class="flex flex-col gap-2 border-b-2 border-line pb-2">
-      <form class="flex flex-wrap items-center gap-2" onSubmit={rename}>
+    <li>
+      <form onSubmit={rename}>
         <label for={inputId} class="sr-only">
           Name of {props.name}
         </label>
@@ -293,8 +311,7 @@ function StudentRow(props: { id: string; name: string }) {
           id={inputId}
           value={name}
           maxLength={60}
-          class="min-w-48 flex-1"
-          onInput={(e) => setName(e.currentTarget.value)}
+                    onInput={(e) => setName(e.currentTarget.value)}
         />
         {changed && (
           <Button type="submit" variant="primary">
@@ -304,7 +321,7 @@ function StudentRow(props: { id: string; name: string }) {
         {/* Removing takes two clicks, so a slip of the finger can't do it. */}
         {confirming ? (
           <>
-            <Button variant="danger" onClick={remove} aria-label={`Yes, remove ${props.name}`}>
+            <Button variant="danger-solid" onClick={remove} aria-label={`Yes, remove ${props.name}`}>
               Yes, remove
             </Button>
             <Button onClick={() => setConfirming(false)}>Cancel</Button>
@@ -337,13 +354,13 @@ function DeleteClass(props: { classId: string; name: string; count: number; onDe
 
   return (
     <Panel title="Delete class">
-      <p class="text-lg">
+      <p>
         Deleting removes the class and all {props.count} student names in it. This can't be undone.
       </p>
       <div class="flex flex-wrap gap-3">
         {confirming ? (
           <>
-            <Button variant="danger" onClick={remove}>
+            <Button variant="danger-solid" onClick={remove}>
               Yes, delete “{props.name}”
             </Button>
             <Button onClick={() => setConfirming(false)}>Cancel</Button>
