@@ -2,7 +2,8 @@
 // snowfall, twinkling lights and falling leaves.
 //
 // HOW IT WORKS
-// - <Decorations kind="snowfall" /> draws a full-window layer of small pieces
+// - <Decorations kinds={["snowfall", "twinkle-lights"]} /> draws one
+//   full-window layer for each chosen decoration (they stack), made of small pieces
 //   (flakes, bulbs, leaves). Each piece gets its own random
 //   place, size, speed and color, stored as CSS variables (--x, --size, ...);
 //   the CSS at the bottom of this file does all the moving.
@@ -98,18 +99,27 @@ function makeFallingLeaves(rand: () => number): Piece[] {
   }));
 }
 
-const MAKERS: Record<Exclude<DecorationId, "none">, (rand: () => number) => Piece[]> = {
+const MAKERS: Record<DecorationId, (rand: () => number) => Piece[]> = {
   snowfall: makeSnowfall,
   "twinkle-lights": makeTwinkleLights,
   "falling-leaves": makeFallingLeaves,
 };
 
-export function Decorations(props: { kind: DecorationId }) {
-  const pieces = useMemo(
-    () => (props.kind === "none" ? [] : MAKERS[props.kind](randomFrom(20261204))),
-    [props.kind],
+// Every chosen decoration, each on its own layer (so they stack).
+export function Decorations(props: { kinds: DecorationId[] }) {
+  return (
+    <>
+      {props.kinds.map((kind) => (
+        <DecorationLayer key={kind} kind={kind} />
+      ))}
+    </>
   );
-  if (pieces.length === 0) return null;
+}
+
+function DecorationLayer(props: { kind: DecorationId }) {
+  // Each decoration gets its own seed, so snow and leaves don't share spots.
+  const seed = 20261204 + Object.keys(MAKERS).indexOf(props.kind) * 7919;
+  const pieces = useMemo(() => MAKERS[props.kind](randomFrom(seed)), [props.kind]);
   return (
     <div class="ep-decor" data-kind={props.kind} aria-hidden="true">
       {pieces.map((p, i) =>

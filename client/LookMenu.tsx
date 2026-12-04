@@ -1,16 +1,18 @@
 // client/LookMenu.tsx — the two small round buttons at the top right.
 //
 // 1. The Look button (a little palette) opens a panel with two lists:
-//    Theme and Decoration. Picking one applies it at once and saves it to the
-//    teacher's account (client/look.ts). Close the panel with the button
+//    Theme (pick one) and Decorations (tick any number — they stack).
+//    Every change applies at once and is saved to the teacher's account
+//    (client/look.ts). Close the panel with the button
 //    again, the Escape key, or by clicking anywhere else.
 // 2. The sparkle button turns decorations on and off on THIS computer.
-//    It's hidden when the decoration is "None" (there'd be nothing to turn off).
+//    It's hidden when no decorations are ticked (nothing to turn off).
 //
-// Both are real buttons with spoken labels, and the lists are radio buttons,
-// so they work with a keyboard (Tab, arrow keys, Space) and screen readers.
+// Both are real buttons with spoken labels; themes are radio buttons and
+// decorations are checkboxes, so they work with a keyboard (Tab, arrow keys,
+// Space) and screen readers.
 import { useEffect, useRef, useState } from "preact/hooks";
-import { DECORATIONS, THEMES, type Look } from "../shared/looks";
+import { DECORATIONS, sortDecorations, THEMES, type DecorationId, type Look } from "../shared/looks";
 import { Message } from "./ui";
 
 export function LookButtons(props: {
@@ -45,7 +47,13 @@ export function LookButtons(props: {
     };
   }, [open]);
 
-  const hasDecoration = props.look.decoration !== "none";
+  const hasDecoration = props.look.decorations.length > 0;
+
+  // Ticks or unticks one decoration, keeping the others.
+  function toggleDecoration(id: DecorationId, on: boolean) {
+    const others = props.look.decorations.filter((d) => d !== id);
+    props.onChange({ ...props.look, decorations: sortDecorations(on ? [...others, id] : others) });
+  }
 
   return (
     <div class="ep-lookbtns" ref={wrapRef}>
@@ -85,13 +93,21 @@ export function LookButtons(props: {
             value={props.look.theme}
             onPick={(theme) => props.onChange({ ...props.look, theme })}
           />
-          <Choices
-            legend="Decoration"
-            name="ep-decoration"
-            options={DECORATIONS}
-            value={props.look.decoration}
-            onPick={(decoration) => props.onChange({ ...props.look, decoration })}
-          />
+          <fieldset class="ep-choices">
+            <legend>Decorations (pick any)</legend>
+            {DECORATIONS.map((d) => (
+              <label key={d.id} class="ep-choice">
+                <input
+                  type="checkbox"
+                  name="ep-decoration"
+                  value={d.id}
+                  checked={props.look.decorations.includes(d.id)}
+                  onChange={(e) => toggleDecoration(d.id, e.currentTarget.checked)}
+                />
+                <span>{d.name}</span>
+              </label>
+            ))}
+          </fieldset>
           {hasDecoration && !props.decorationsOn && (
             <p class="ep-hint">Decorations are switched off on this computer (the sparkle button).</p>
           )}

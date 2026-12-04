@@ -54,12 +54,12 @@ export default capsule({
       done: boolean().default(false), // true once picked this round
     }).index("by_class", ["classId"]),
 
-    // One row per teacher: the theme and decoration they chose in the Look
+    // One row per teacher: the theme and decorations they chose in the Look
     // menu (see shared/looks.ts). No student data.
     looks: table({
       owner: userId(), // the teacher
       theme: string(), // e.g. "roll-call"
-      decoration: string(), // e.g. "snowfall" or "none"
+      decoration: string(), // the decorations, e.g. "snowfall,twinkle-lights" ("" = none)
     }).index("by_owner", ["owner"]),
   },
 
@@ -97,7 +97,7 @@ export default capsule({
       classroom.findClassView(ctx.db, await requireTeacher(ctx, session), classId),
     ),
 
-    // The teacher's chosen theme and decoration (defaults if never chosen).
+    // The teacher's chosen theme and decorations (defaults if never chosen).
     myLook: query(async (ctx, session: Session | null) =>
       looks.getLook(ctx.db, await requireTeacher(ctx, session)),
     ),
@@ -127,8 +127,8 @@ export default capsule({
     pick: mutation(async (ctx, input: { session: Session; classId: string }) =>
       classroom.pick(ctx.db, await requireTeacher(ctx, input?.session), input?.classId),
     ),
-    // Saves the teacher's theme and decoration from the Look menu.
-    setLook: mutation(async (ctx, input: { session: Session; theme: string; decoration: string }) =>
+    // Saves the teacher's theme and decorations from the Look menu.
+    setLook: mutation(async (ctx, input: { session: Session; theme: string; decorations: string[] }) =>
       looks.setLook(ctx.db, await requireTeacher(ctx, input?.session), input),
     ),
   },

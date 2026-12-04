@@ -50,30 +50,43 @@ test("a teacher who never chose gets the default look", async () => {
 
 test("saving a look stores it, and saving again updates the same row", async () => {
   const { db, rows } = fakeDb();
-  await looks.setLook(db, ALICE, { theme: "daylight", decoration: "snowfall" });
-  assert.deepEqual(await looks.getLook(db, ALICE), { theme: "daylight", decoration: "snowfall" });
-  await looks.setLook(db, ALICE, { theme: "roll-call", decoration: "falling-leaves" });
-  assert.deepEqual(await looks.getLook(db, ALICE), { theme: "roll-call", decoration: "falling-leaves" });
+  await looks.setLook(db, ALICE, { theme: "daylight", decorations: ["snowfall"] });
+  assert.deepEqual(await looks.getLook(db, ALICE), { theme: "daylight", decorations: ["snowfall"] });
+  await looks.setLook(db, ALICE, { theme: "roll-call", decorations: [] });
+  assert.deepEqual(await looks.getLook(db, ALICE), { theme: "roll-call", decorations: [] });
   assert.equal(rows.size, 1);
+});
+
+test("decorations stack, in menu order, with no repeats", async () => {
+  const { db, rows } = fakeDb();
+  await looks.setLook(db, ALICE, { theme: "roll-call", decorations: ["falling-leaves", "snowfall", "snowfall"] });
+  assert.deepEqual(await looks.getLook(db, ALICE), { theme: "roll-call", decorations: ["snowfall", "falling-leaves"] });
+  assert.equal([...rows.values()][0].decoration, "snowfall,falling-leaves");
 });
 
 test("made-up themes or decorations are refused and nothing is saved", async () => {
   const { db, rows } = fakeDb();
-  await assert.rejects(looks.setLook(db, ALICE, { theme: "hacker", decoration: "none" }), /theme/);
-  await assert.rejects(looks.setLook(db, ALICE, { theme: "roll-call", decoration: "<script>" }), /decoration/);
+  await assert.rejects(looks.setLook(db, ALICE, { theme: "hacker", decorations: [] }), /theme/);
+  await assert.rejects(looks.setLook(db, ALICE, { theme: "roll-call", decorations: ["snowfall", "<script>"] }), /decoration/);
+  await assert.rejects(looks.setLook(db, ALICE, { theme: "roll-call", decorations: "snowfall" }), /decoration/);
   await assert.rejects(looks.setLook(db, ALICE, null), /theme/);
   assert.equal(rows.size, 0);
 });
 
 test("one teacher's look never changes another's", async () => {
   const { db } = fakeDb();
-  await looks.setLook(db, ALICE, { theme: "daylight", decoration: "twinkle-lights" });
-  await looks.setLook(db, BOB, { theme: "roll-call", decoration: "snowfall" });
-  assert.deepEqual(await looks.getLook(db, ALICE), { theme: "daylight", decoration: "twinkle-lights" });
-  assert.deepEqual(await looks.getLook(db, BOB), { theme: "roll-call", decoration: "snowfall" });
+  await looks.setLook(db, ALICE, { theme: "daylight", decorations: ["twinkle-lights"] });
+  await looks.setLook(db, BOB, { theme: "roll-call", decorations: ["snowfall"] });
+  assert.deepEqual(await looks.getLook(db, ALICE), { theme: "daylight", decorations: ["twinkle-lights"] });
+  assert.deepEqual(await looks.getLook(db, BOB), { theme: "roll-call", decorations: ["snowfall"] });
 });
 
-test("an old or broken saved value reads as the default", () => {
+test("older or broken saved values still read sensibly", () => {
+  // Saved before stacking: one name, or "none".
+  assert.deepEqual(cleanLook({ theme: "roll-call", decoration: "snowfall" }), { theme: "roll-call", decorations: ["snowfall"] });
+  assert.deepEqual(cleanLook({ theme: "roll-call", decoration: "none" }), DEFAULT_LOOK);
+  // A removed decoration (Light glints) just disappears; others stay.
+  assert.deepEqual(cleanLook({ theme: "daylight", decoration: "light-glints,snowfall" }), { theme: "daylight", decorations: ["snowfall"] });
   assert.deepEqual(cleanLook({ theme: "retired-theme", decoration: 42 }), DEFAULT_LOOK);
   assert.deepEqual(cleanLook(undefined), DEFAULT_LOOK);
 });

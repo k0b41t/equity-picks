@@ -25,13 +25,13 @@ export default function HomePage() {
 
 // The signed-out page, on the stage. The row of marks is decoration
 // (a little tally, half gold) that hints at what the app does. It shows the
-// theme and decoration this computer showed last (client/look.ts).
+// theme and decorations this computer showed last (client/look.ts).
 function Welcome() {
   const look = useLastLook();
   const [decorationsOn] = useDecorationsOn();
   return (
     <div class="ep-screen ep-stage">
-      {decorationsOn && <Decorations kind={look.decoration} />}
+      {decorationsOn && <Decorations kinds={look.decorations} />}
       <Header />
       <section class="ep-welcome" aria-labelledby="welcome-title">
         <h2 id="welcome-title">

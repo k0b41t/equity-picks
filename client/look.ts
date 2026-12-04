@@ -1,4 +1,4 @@
-// client/look.ts — the teacher's chosen look (theme + decoration), and the
+// client/look.ts — the teacher's chosen look (theme + decorations), and the
 // on/off switch for decorations.
 //
 // - The look is saved on the server, in the teacher's account (see
@@ -53,7 +53,7 @@ export function useTeacherLook() {
   const [error, setError] = useState("");
 
   const look = pending ?? (saved ? cleanLook(saved) : lastLookOnThisComputer());
-  useEffect(() => showLook(look), [look.theme, look.decoration]);
+  useEffect(() => showLook(look), [look.theme, look.decorations.join(",")]);
 
   async function changeLook(next: Look) {
     setError("");

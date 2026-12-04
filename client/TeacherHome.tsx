@@ -6,7 +6,7 @@
 //              on light "paper"
 // The chosen class and screen are remembered in this browser, so refreshing
 // the page (or coming back tomorrow) opens right where the teacher left off.
-// The teacher's theme and decoration come from client/look.ts; the Look and
+// The teacher's theme and decorations come from client/look.ts; the Look and
 // decorations buttons sit at the top right (client/LookMenu.tsx).
 import { ClassManager } from "./ClassManager";
 import { Decorations } from "./Decorations";
@@ -42,10 +42,10 @@ export function TeacherHome() {
   );
 
   // The outer box sets the mood: "ep-stage" (dark) or "ep-paper" (light).
-  // Decorations (if chosen and switched on) are drawn behind everything.
+  // Decorations (any chosen, if switched on) are drawn behind everything.
   return (
     <div class={screen === "pick" ? "ep-screen ep-stage" : "ep-screen ep-paper"}>
-      {decorationsOn && <Decorations kind={look.decoration} />}
+      {decorationsOn && <Decorations kinds={look.decorations} />}
       <Header nav={tabs} tools={tools} />
       {screen === "pick" ? (
         <Picker classId={classId} onClassChange={setClassId} onManageClasses={() => setScreen("classes")} />
