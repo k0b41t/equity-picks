@@ -208,12 +208,22 @@ function makePumpkinPatch(rand: () => number): Piece[] {
   }));
 }
 
+// Stars & stripes: red, white and blue bunting swags across the top, with
+// rosettes where they meet, and a few small stars drifting down.
+const STAR_COLORS = ["#c8202f", "#1f3a8a", "#ffffff"];
+function makeStarsStripes(rand: () => number): Piece[] {
+  const rosettes = Array.from({ length: 6 }, (_, i) => ({ cls: "ep-rosette", vars: { "--x": `${i * 20}%` } }));
+  const stars = drifting(rand, 16, "ep-star", [12, 22], [18, 30], () => ({ "--color": pick(rand, STAR_COLORS) }));
+  return [{ cls: "ep-swags", vars: {} }, ...rosettes, ...stars];
+}
+
 const MAKERS: Record<DecorationId, (rand: () => number) => Piece[]> = {
   snowfall: makeSnowfall,
   "twinkle-lights": makeTwinkleLights,
   "falling-leaves": makeFallingLeaves,
   "pennant-banner": makePennantBanner,
   "pumpkin-patch": makePumpkinPatch,
+  "stars-stripes": makeStarsStripes,
 };
 
 // Every chosen decoration, each on its own layer (so they stack).
@@ -242,6 +252,19 @@ const STRANDS: Record<string, (key: number) => JSX.Element> = {
       <path d="M0,3 Q16.667,51 33.333,3 T66.667,3 T100,3" />
     </svg>
   ),
+  // Red, white and blue bunting: five swags, each a red band, a white band
+  // and a blue top.
+  "ep-swags": (key) => (
+    <svg key={key} class="ep-swags" viewBox="0 0 100 30" preserveAspectRatio="none">
+      {[0, 20, 40, 60, 80].map((x) => (
+        <g key={x}>
+          <path d={`M${x},0 Q${x + 10},56 ${x + 20},0Z`} fill="#c8202f" />
+          <path d={`M${x},0 Q${x + 10},40 ${x + 20},0Z`} fill="#ffffff" />
+          <path d={`M${x},0 Q${x + 10},24 ${x + 20},0Z`} fill="#1f3a8a" />
+        </g>
+      ))}
+    </svg>
+  ),
 };
 
 function DecorationLayer(props: { kind: DecorationId }) {
@@ -264,6 +287,8 @@ function svgUrl(viewBox: string, body: string): string {
   const svg = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='${viewBox}'>${body}</svg>`;
   return `url("data:image/svg+xml,${encodeURIComponent(svg)}")`;
 }
+
+const STAR = svgUrl("0 0 100 100", "<path d='M50 4 61 38h35L68 59l11 35-29-21-29 21 11-35L4 38h35Z'/>");
 
 // A pumpkin: three lobes, ridges, a stem and a leaf. No face.
 function pumpkin(main: string, dark: string): string {
@@ -339,6 +364,19 @@ export const DECORATIONS_CSS = String.raw`
 .ep-pumpkin-deep{--img:${pumpkin("#d9621c", "#b44d12")}}
 .ep-pumpkin-cream{--img:${pumpkin("#efe4c9", "#d3c39b")}}
 @keyframes ep-rock{from{rotate:-3deg}to{rotate:3deg}}
+
+/* Stars & stripes. The bunting layer sits behind the other decorations, so
+   lights, flags and lanterns hang in front of it when they're stacked. */
+.ep-decor[data-kind="stars-stripes"]{z-index:-2}
+.ep-swags{top:0;left:0;width:100%;height:46px}
+.ep-rosette{left:var(--x);top:-4px;width:20px;height:20px;margin-left:-10px;border-radius:50%;
+  background:radial-gradient(circle,#c8202f 0 30%,#fff 31% 55%,#1f3a8a 56%)}
+.ep-star{--shape:${STAR};left:var(--x);top:0;translate:0 var(--y);width:var(--size);height:var(--size);
+  filter:drop-shadow(0 0 1px rgba(60,60,60,.45));
+  animation:ep-fall var(--duration) linear var(--delay) infinite,ep-sway var(--sway-duration) ease-in-out var(--delay) infinite alternate}
+.ep-star::before{content:"";position:absolute;inset:0;rotate:var(--tilt);background:var(--color);
+  -webkit-mask:var(--shape) center/contain no-repeat;mask:var(--shape) center/contain no-repeat;
+  animation:ep-turn var(--spin-duration) ease-in-out var(--delay) infinite alternate}
 
 /* "Reduce motion": everything holds still where it is. */
 @media (prefers-reduced-motion:reduce){
