@@ -51,7 +51,9 @@ This file describes *what* we build. `CLAUDE.md` describes *how* we work.
   (agreed 2026-12-07): a student's school address is all digits before the @
   (e.g. `12345678@orangeusd.org`), while teachers' are names (first initial,
   then last name). They see "Equity Picks is for teachers only. Student
-  accounts can't sign in." The check runs at sign-in and on every request. The server enforces this, not just the page:
+  accounts can't sign in." The check runs at sign-in and on every request.
+  Once signed in, the header shows only **Sign out**, not the teacher's name
+  (agreed 2026-12-07: the screen is projected for the class). The server enforces this, not just the page:
   it requires a Google sign-in with a verified `@orangeusd.org` email and
   refuses if the email is missing or unverified.
   Phase 1 uses **our own Google OAuth client** ("Sign in with Google" button).

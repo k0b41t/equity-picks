@@ -1,8 +1,9 @@
 // client/Header.tsx — the strip across the top of every screen.
 //
 // Left: the "Equity Picks" wordmark. Middle (optional): whatever the screen
-// passes in as `nav` — the Pick / Classes tabs. Right: who's signed in, a
-// "Sign out" button, and (optional) `tools` — the Look and decorations
+// passes in as `nav` — the Pick / Classes tabs. Right: a "Sign out" button
+// (no name: the screen is projected, so the teacher's name stays off it), and
+// (optional) `tools` — the Look and decorations
 // buttons (client/LookMenu.tsx). Colors come from the screen's mood (stage or paper),
 // set in client/themes/roll-call.ts.
 import type { ComponentChildren } from "preact";
@@ -19,7 +20,6 @@ export function Header(props: { nav?: ComponentChildren; tools?: ComponentChildr
       {props.nav}
       {signedIn && (
         <div class="ep-who">
-          <span>{signedIn.name}</span>
           <button type="button" class="ep-linkbtn" onClick={signOutLocally}>
             Sign out
           </button>
