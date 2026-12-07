@@ -72,7 +72,6 @@ ${t} .ep-stage::after{right:4vw;animation:jp-sweep 13s ease-in-out -5s infinite 
 /* Header. */
 ${t} .ep-mark{font-family:var(--marquee);font-weight:400;font-style:normal;font-size:24px;letter-spacing:.02em;font-variation-settings:normal}
 ${t} .ep-mark i{font-style:normal;color:var(--jp-gold);text-shadow:2px 2px 0 var(--jp-pink)}
-${t} .ep-mark span{color:var(--jp-pink)}
 ${t} .ep-tabs{border:3px solid var(--jp-navy);background:#fff;box-shadow:4px 4px 0 var(--jp-navy)}
 ${t} .ep-tabs button{font-family:var(--marquee);font-size:15px;letter-spacing:.06em;color:var(--jp-navy)}
 ${t} .ep-tabs button[aria-current]{background:var(--jp-pink);color:#fff}

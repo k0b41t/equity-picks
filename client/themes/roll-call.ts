@@ -91,7 +91,7 @@ html,body{margin:0;background:var(--page,var(--night))}
 .ep-mark{font-family:var(--serif);font-size:34px;font-weight:400;letter-spacing:-.01em;white-space:nowrap;
   font-variation-settings:"SOFT" 100,"WONK" 1}
 .ep-mark i{font-weight:800;color:var(--accent)}
-.ep-mark span{font-size:22px;color:var(--accent);vertical-align:super;margin-left:2px}
+
 .ep-tabs{display:flex;gap:4px;padding:4px;border:2px solid var(--line);border-radius:999px;margin-left:auto}
 .ep-tabs button{border:0;background:none;cursor:pointer;padding:8px 22px;border-radius:999px;font-weight:600;font-size:19px}
 .ep-tabs button[aria-current]{background:var(--fg);color:var(--bg)}

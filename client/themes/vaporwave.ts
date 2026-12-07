@@ -82,7 +82,6 @@ ${t} .ep-stage::after{content:"";position:absolute;z-index:-1;pointer-events:non
 ${t} .ep-stage .ep-mark{font-family:var(--tube);font-size:30px;letter-spacing:.04em;color:var(--vw-cyan);font-variation-settings:normal;
   text-shadow:0 0 6px var(--vw-cyan),0 0 18px rgba(45,226,230,.6)}
 ${t} .ep-stage .ep-mark i{font-style:normal;font-weight:400;color:var(--vw-magenta);text-shadow:0 0 6px var(--vw-magenta),0 0 18px rgba(255,60,172,.6)}
-${t} .ep-stage .ep-mark span{display:none}
 ${t} .ep-stage .ep-tabs{border-color:rgba(45,226,230,.55);box-shadow:0 0 12px rgba(45,226,230,.25) inset}
 ${t} .ep-stage .ep-tabs button{font-family:var(--term);font-size:24px;font-weight:400;letter-spacing:.08em;text-transform:uppercase;padding:4px 20px}
 ${t} .ep-stage .ep-tabs button[aria-current]{background:var(--vw-cyan);color:var(--vw-night);box-shadow:0 0 14px var(--vw-cyan)}
@@ -157,7 +156,6 @@ ${t} .ep-paper{
 }
 ${t} .ep-paper .ep-mark{font-family:var(--tube);font-size:30px;color:var(--vw-teal)}
 ${t} .ep-paper .ep-mark i{font-style:normal;font-weight:400;color:var(--vw-pink)}
-${t} .ep-paper .ep-mark span{display:none}
 ${t} .ep-paper .ep-tabs button{font-family:var(--term);font-size:24px;font-weight:400;letter-spacing:.08em;text-transform:uppercase;padding:4px 20px}
 ${t} .ep-paper .ep-who,${t} .ep-paper .ep-linkbtn{font-family:var(--term);font-size:21px}
 

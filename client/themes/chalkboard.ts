@@ -81,7 +81,6 @@ ${t} .ep-stage .ep-welcome{padding-bottom:calc(min(40px,4vh) + var(--cb-tray))}
 /* Header: chalk-art wordmark; tabs drawn in chalk. */
 ${t} .ep-stage .ep-mark{font-family:var(--chalkart);font-weight:400;font-size:36px;font-variation-settings:normal;letter-spacing:.01em}
 ${t} .ep-mark i{font-style:normal;font-weight:400}
-${t} .ep-mark span{display:none}
 ${t} .ep-tabs button{font-family:var(--hand);font-weight:700;font-size:21px}
 ${t} .ep-stage .ep-tabs{border-style:dashed}
 ${t} .ep-who,${t} .ep-linkbtn{font-family:var(--hand);font-size:19px}

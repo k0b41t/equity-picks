@@ -163,7 +163,6 @@ ${t} .ep-top .ep-tabs{margin-left:auto;border-radius:0;border-top:0;border-botto
 ${t} .ep-tabs button{border-radius:0;font-family:var(--mono);font-weight:500;font-size:17px;letter-spacing:.14em;text-transform:uppercase}
 ${t} .ep-mark{font-family:var(--letter);font-weight:400;font-size:30px;letter-spacing:.02em;font-variation-settings:normal}
 ${t} .ep-mark i{font-style:normal;font-weight:400;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:6px}
-${t} .ep-mark span{display:none}
 ${t} .ep-who{font-family:var(--mono);font-size:16px}
 ${t} .ep-iconbtn{border-radius:0}
 ${t} .ep-lookbtns{gap:6px}

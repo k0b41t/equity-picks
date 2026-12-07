@@ -65,7 +65,6 @@ ${t} .ep-stage::after{opacity:1;mix-blend-mode:normal;background:radial-gradient
 ${t} .ep-mark{font-family:var(--book);font-weight:500;font-style:italic;font-size:32px;letter-spacing:.01em;font-variation-settings:normal}
 ${t} .ep-mark i{font-weight:800;color:transparent;background:var(--ml-foil);-webkit-background-clip:text;background-clip:text}
 ${t} .ep-stage .ep-mark i{filter:drop-shadow(0 1px 0 rgba(0,0,0,.6))}
-${t} .ep-mark span{display:none}
 ${t} .ep-tabs button{font-family:var(--type);font-weight:700;font-size:18px;letter-spacing:.12em;text-transform:uppercase}
 ${t} .ep-stage .ep-tabs{background:rgba(18,13,20,.7);border-color:rgba(201,160,80,.6)}
 ${t} .ep-stage .ep-tabs button[aria-current]{background:var(--ml-brass);color:#1a1210}

@@ -66,7 +66,6 @@ ${t} .ep-mark{font-family:var(--script);font-weight:400;font-size:34px;letter-sp
 ${t} .ep-stage .ep-mark{color:#fff;text-shadow:0 0 6px var(--nc-aqua),0 0 18px var(--nc-aqua)}
 ${t} .ep-mark i{font-style:normal;font-weight:400}
 ${t} .ep-stage .ep-mark i{color:#fff;text-shadow:0 0 6px var(--nc-pink),0 0 18px var(--nc-pink),0 0 34px var(--nc-pink)}
-${t} .ep-mark span{display:none}
 ${t} .ep-tabs button{font-family:var(--tall);font-weight:400;font-size:21px;letter-spacing:.08em;text-transform:uppercase}
 ${t} .ep-stage .ep-tabs{background:rgba(22,10,43,.6)}
 ${t} .ep-stage .ep-tabs button[aria-current]{background:var(--nc-pink);color:#fff;box-shadow:0 0 16px var(--nc-pink)}

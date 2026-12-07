@@ -62,7 +62,6 @@ ${t} .ep-stage .ep-mark,${t} .ep-paper .ep-mark{font-family:var(--pow);font-weig
   color:var(--cm-ink)}
 ${t} .ep-mark i{font-style:normal;font-weight:400;color:var(--cm-red);-webkit-text-stroke:1.5px var(--cm-ink);paint-order:stroke fill;
   text-shadow:3px 3px 0 var(--cm-ink)}
-${t} .ep-mark span{display:none}
 ${t} .ep-tabs{border:3px solid var(--cm-ink);background:var(--cm-paper);box-shadow:4px 4px 0 var(--cm-ink)}
 ${t} .ep-tabs button{font-family:var(--pow);font-weight:400;font-size:24px;letter-spacing:.06em}
 ${t} .ep-who{font-family:var(--letter);font-weight:700;font-size:18px}
