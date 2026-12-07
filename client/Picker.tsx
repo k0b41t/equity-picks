@@ -192,8 +192,14 @@ function PickPanel(props: { classId: string; onManageClasses: () => void }) {
             <defs>
               <path id="ep-ring" d="M125,125 m-108,0 a108,108 0 1,1 216,0 a108,108 0 1,1 -216,0" />
             </defs>
-            <text>
-              <textPath href="#ep-ring">EVERYONE GETS A TURN ✱ EVERYONE GETS A TURN ✱</textPath>
+            {/* textLength makes the motto fill the whole ring in every theme's font:
+                the browser evens out the letter spacing so there's no empty gap.
+                The ring (radius 108) is about 679 units around. It must sit on
+                <text>, not <textPath>: Chrome ignores it on <textPath>. */}
+            <text textLength="676" lengthAdjust="spacing">
+              <textPath href="#ep-ring">
+                EVERYONE GETS A TURN ✱ EVERYONE GETS A TURN ✱
+              </textPath>
             </text>
           </svg>
           <button
