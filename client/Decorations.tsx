@@ -252,6 +252,29 @@ function makeShamrocks(rand: () => number): Piece[] {
   }));
 }
 
+// Cherry blossoms: pink and white petals blowing sideways across the window.
+const PETAL_COLORS = ["#ffc1d6", "#ffd9e6", "#ffffff", "#f7a8c4"];
+function makeCherryBlossoms(rand: () => number): Piece[] {
+  return Array.from({ length: 34 }, () => {
+    const start = -10 + rand() * 80; // vh where it enters on the left
+    return {
+      cls: "ep-petal",
+      vars: {
+        "--y0": `${start}vh`,
+        "--y1": `${start + 25 + rand() * 30}vh`, // drifts down as it crosses
+        "--bx": `${rand() * 100}vw`, // where it rests with "reduce motion"
+        "--by": `${rand() * 100}vh`,
+        "--size": `${13 + rand() * 11}px`,
+        "--color": pick(rand, PETAL_COLORS),
+        "--duration": `${14 + rand() * 12}s`,
+        "--spin-duration": `${2.4 + rand() * 2.4}s`,
+        "--tilt": `${rand() * 360}deg`,
+        "--delay": `${-rand() * 26}s`,
+      },
+    };
+  });
+}
+
 const MAKERS: Record<DecorationId, (rand: () => number) => Piece[]> = {
   snowfall: makeSnowfall,
   "twinkle-lights": makeTwinkleLights,
@@ -262,6 +285,7 @@ const MAKERS: Record<DecorationId, (rand: () => number) => Piece[]> = {
   "paper-lanterns": makePaperLanterns,
   "floating-hearts": makeFloatingHearts,
   shamrocks: makeShamrocks,
+  "cherry-blossoms": makeCherryBlossoms,
 };
 
 // Every chosen decoration, each on its own layer (so they stack).
@@ -337,6 +361,9 @@ const SHAMROCK = svgUrl(
 );
 
 const STAR = svgUrl("0 0 100 100", "<path d='M50 4 61 38h35L68 59l11 35-29-21-29 21 11-35L4 38h35Z'/>");
+
+// A cherry petal, with the little notch at its tip.
+const PETAL = svgUrl("0 0 100 100", "<path d='M50 95C20 75 14 40 30 14c8-10 15-3 20 6 5-9 12-16 20-6 16 26 10 61-20 81Z'/>");
 
 // A pumpkin: three lobes, ridges, a stem and a leaf. No face.
 function pumpkin(main: string, dark: string): string {
@@ -464,6 +491,17 @@ export const DECORATIONS_CSS = String.raw`
 .ep-shamrock::before{content:"";position:absolute;inset:0;rotate:var(--tilt);background:var(--color);
   -webkit-mask:${SHAMROCK} center/contain no-repeat;mask:${SHAMROCK} center/contain no-repeat;
   animation:ep-turn var(--spin-duration) ease-in-out var(--delay) infinite alternate}
+
+/* Cherry blossoms: petals blow from left to right, drifting down as they go. */
+.ep-petal{left:0;top:0;translate:var(--bx) var(--by);width:var(--size);height:var(--size);
+  filter:drop-shadow(0 0 1px rgba(120,60,80,.4));
+  animation:ep-blow var(--duration) linear var(--delay) infinite}
+.ep-petal::before{content:"";position:absolute;inset:0;rotate:var(--tilt);background:var(--color);
+  -webkit-mask:${PETAL} center/contain no-repeat;mask:${PETAL} center/contain no-repeat;
+  animation:ep-flutter var(--spin-duration) ease-in-out var(--delay) infinite alternate}
+@keyframes ep-blow{from{translate:-8vw var(--y0)}to{translate:108vw var(--y1)}}
+/* A gentle 3-D turn on a tilted axis, so the petal never goes edge-on and vanishes. */
+@keyframes ep-flutter{from{transform:rotate3d(.5,.5,1,-50deg)}to{transform:rotate3d(.5,.5,1,50deg)}}
 
 /* "Reduce motion": everything holds still where it is. */
 @media (prefers-reduced-motion:reduce){
