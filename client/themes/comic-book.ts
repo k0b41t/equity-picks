@@ -67,6 +67,9 @@ ${t} .ep-tabs button{font-family:var(--pow);font-weight:400;font-size:24px;lette
 ${t} .ep-who{font-family:var(--letter);font-weight:700;font-size:18px}
 ${t} .ep-linkbtn{font-family:var(--letter);font-weight:700;font-size:18px;border-bottom-width:3px}
 ${t} .ep-iconbtn{border:3px solid var(--cm-ink);background:var(--cm-paper);box-shadow:3px 3px 0 var(--cm-ink)}
+/* The Look button while its menu is open: ink-filled with a paper icon (the
+   base rule's paper-on-paper icon would vanish under this theme's paper fill). */
+${t} .ep-iconbtn[aria-expanded="true"]{background:var(--cm-ink);color:var(--cm-paper)}
 
 /* Class line */
 ${t} .ep-stage .ep-classpick select{font-family:var(--pow);font-style:normal;font-weight:400;letter-spacing:.03em;border-bottom:4px solid var(--cm-ink)}
