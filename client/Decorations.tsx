@@ -297,6 +297,20 @@ function makeBatsGhosts(rand: () => number): Piece[] {
   return [...ghosts, ...bats];
 }
 
+// Confetti: little paper squares, strips and dots in party colors,
+// fluttering down. They turn slowly but never vanish edge-on or sparkle.
+const CONFETTI_COLORS = ["#e63946", "#2a6fdb", "#ffd23f", "#2bb673", "#ff7eb6", "#8e5cf7", "#ff8c1a"];
+function makeConfetti(rand: () => number): Piece[] {
+  return drifting(rand, 40, "ep-confetti", [8, 13], [12, 22], () => {
+    const shape = rand();
+    return {
+      "--color": pick(rand, CONFETTI_COLORS),
+      "--h": shape < 0.45 ? "2.2" : "1", // strips are taller than wide
+      "--round": shape > 0.8 ? "50%" : "1px", // some are dots
+    };
+  });
+}
+
 const MAKERS: Record<DecorationId, (rand: () => number) => Piece[]> = {
   snowfall: makeSnowfall,
   "twinkle-lights": makeTwinkleLights,
@@ -309,6 +323,7 @@ const MAKERS: Record<DecorationId, (rand: () => number) => Piece[]> = {
   shamrocks: makeShamrocks,
   "cherry-blossoms": makeCherryBlossoms,
   "bats-ghosts": makeBatsGhosts,
+  confetti: makeConfetti,
 };
 
 // Every chosen decoration, each on its own layer (so they stack).
@@ -563,6 +578,13 @@ export const DECORATIONS_CSS = String.raw`
 @keyframes ep-fly{from{translate:-12vw 0}to{translate:108vw 0}}
 @keyframes ep-bob{from{transform:translateY(-14px)}to{transform:translateY(14px)}}
 @keyframes ep-flap{from{scale:1 1}to{scale:1 .5}}
+
+/* Confetti: falls, sways, and turns slowly on a tilted axis. */
+.ep-confetti{left:var(--x);top:0;translate:0 var(--y);width:var(--size);height:calc(var(--size) * var(--h));
+  animation:ep-fall var(--duration) linear var(--delay) infinite,ep-sway var(--sway-duration) ease-in-out var(--delay) infinite alternate}
+.ep-confetti::before{content:"";position:absolute;inset:0;border-radius:var(--round);background:var(--color);rotate:var(--tilt);
+  animation:ep-tumble var(--spin-duration) linear var(--delay) infinite}
+@keyframes ep-tumble{from{transform:rotate3d(.5,.5,1,0deg)}to{transform:rotate3d(.5,.5,1,360deg)}}
 
 /* "Reduce motion": everything holds still where it is. */
 @media (prefers-reduced-motion:reduce){
