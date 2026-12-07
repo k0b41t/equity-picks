@@ -198,7 +198,10 @@ function PickPanel(props: { classId: string; onManageClasses: () => void }) {
                 <text>, not <textPath>: Chrome ignores it on <textPath>. */}
             <text textLength="676" lengthAdjust="spacing">
               <textPath href="#ep-ring">
-                EVERYONE GETS A TURN ✱ EVERYONE GETS A TURN ✱
+                {/* The motto wraps around, so it ends with a space before the first
+                    "E" again. A non-breaking space (\u00a0): a plain space at the very
+                    end would be dropped by the browser. */}
+                {"EVERYONE GETS A TURN ✱ EVERYONE GETS A TURN ✱\u00a0"}
               </textPath>
             </text>
           </svg>
