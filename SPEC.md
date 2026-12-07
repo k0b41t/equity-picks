@@ -189,7 +189,7 @@ This file describes *what* we build. `CLAUDE.md` describes *how* we work.
   are red LED displays. The Classes screen is an arcade game room. Arcade and
   carnival only: no money, chips or betting. Its own font (Alfa Slab One),
   plus Lilita One and VT323 shared with other themes.
-- **Decorations (12):** none ticked means no decorations. They sit behind
+- **Decorations (13):** none ticked means no decorations. They sit behind
   everything on both screens, never cover the name or buttons, are hidden
   from screen readers, never flash (every cycle 2 s or longer), use at most
   about 40 moving pieces each, and hold still when "reduce motion" is on.
@@ -218,6 +218,8 @@ This file describes *what* we build. `CLAUDE.md` describes *how* we work.
     - *Stars & stripes* (red, white and blue bunting across the top, behind
       any other strand, plus small drifting stars).
     - *Confetti* (party-colored squares, strips and dots; no sparkle).
+    - *Graduation caps* (black caps with gold tassels tossed up in slow arcs
+      from the bottom corners).
 - **Decorations on/off switch:** turns decorations off on this computer only
   (remembered on the device, like Omega Assessment's). Hidden when no
   decorations are ticked.

@@ -38,6 +38,7 @@ export const DECORATIONS = [
   { id: "cherry-blossoms", name: "Cherry blossoms", group: "Spring" },
   { id: "bats-ghosts", name: "Bats & ghosts", group: "Fall" },
   { id: "confetti", name: "Confetti", group: "Anytime" },
+  { id: "grad-caps", name: "Graduation caps", group: "Anytime" },
 ] as const;
 
 export type ThemeId = (typeof THEMES)[number]["id"];

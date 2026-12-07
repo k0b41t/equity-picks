@@ -311,6 +311,27 @@ function makeConfetti(rand: () => number): Piece[] {
   });
 }
 
+// Graduation caps: black caps with gold tassels, tossed up from the two
+// bottom corners in slow arcs, tumbling a little.
+function makeGradCaps(rand: () => number): Piece[] {
+  return Array.from({ length: 10 }, (_, i) => {
+    const left = i % 2 === 0;
+    return {
+      cls: "ep-cap",
+      vars: {
+        "--x": `${left ? 3 + rand() * 20 : 72 + rand() * 20}vw`,
+        "--dx": `${(left ? 1 : -1) * (2 + rand() * 6)}vw`, // drifts toward the middle
+        "--peak": `${10 + rand() * 30}vh`,
+        "--rest": `${70 + rand() * 18}vh`, // where it rests with "reduce motion"
+        "--w": `${44 + rand() * 20}px`,
+        "--duration": `${9 + rand() * 5}s`,
+        "--spin-duration": `${2.6 + rand() * 2}s`,
+        "--delay": `${-rand() * 14}s`,
+      },
+    };
+  });
+}
+
 const MAKERS: Record<DecorationId, (rand: () => number) => Piece[]> = {
   snowfall: makeSnowfall,
   "twinkle-lights": makeTwinkleLights,
@@ -324,6 +345,7 @@ const MAKERS: Record<DecorationId, (rand: () => number) => Piece[]> = {
   "cherry-blossoms": makeCherryBlossoms,
   "bats-ghosts": makeBatsGhosts,
   confetti: makeConfetti,
+  "grad-caps": makeGradCaps,
 };
 
 // Every chosen decoration, each on its own layer (so they stack).
@@ -450,6 +472,15 @@ const BAT = svgUrl(
     "<path d='M43 14 42 3l6 7ZM57 14l1-11-6 7Z'/></g>" +
     "<circle cx='46.8' cy='17.5' r='2.7' fill='#fff'/><circle cx='53.2' cy='17.5' r='2.7' fill='#fff'/>" +
     "<circle cx='47.2' cy='17.9' r='1.3' fill='#1b1324'/><circle cx='53.6' cy='17.9' r='1.3' fill='#1b1324'/>",
+);
+
+// A graduation cap: the flat board, the cap under it, and a gold tassel.
+const GRAD_CAP = svgUrl(
+  "0 0 100 80",
+  "<path d='M24 30v16c0 9 52 9 52 0V30L50 40Z' fill='#2a2a33'/>" +
+    "<path d='M50 4 96 22 50 40 4 22Z' fill='#1d1d24' stroke='#55556a' stroke-width='1.5' stroke-linejoin='round'/>" +
+    "<path d='M50 22 78 31v20' fill='none' stroke='#f2b705' stroke-width='2.6' stroke-linecap='round'/>" +
+    "<rect x='74' y='49' width='8' height='15' rx='2' fill='#f2b705'/><circle cx='50' cy='22' r='3.2' fill='#f2b705'/>",
 );
 
 // The decorations' look. Added to every page with the theme CSS.
@@ -585,6 +616,16 @@ export const DECORATIONS_CSS = String.raw`
 .ep-confetti::before{content:"";position:absolute;inset:0;border-radius:var(--round);background:var(--color);rotate:var(--tilt);
   animation:ep-tumble var(--spin-duration) linear var(--delay) infinite}
 @keyframes ep-tumble{from{transform:rotate3d(.5,.5,1,0deg)}to{transform:rotate3d(.5,.5,1,360deg)}}
+
+/* Graduation caps: tossed up from the bottom, slowing at the top, then
+   falling back down; they tumble a little on the way. */
+.ep-cap{left:var(--x);top:0;translate:0 var(--rest);width:var(--w);aspect-ratio:100/80;
+  background:${GRAD_CAP} center/contain no-repeat;filter:drop-shadow(0 0 1.5px rgba(255,255,255,.55));
+  animation:ep-toss var(--duration) var(--delay) infinite,ep-turn var(--spin-duration) ease-in-out var(--delay) infinite alternate}
+@keyframes ep-toss{
+  0%{translate:0 104vh;animation-timing-function:cubic-bezier(.15,.6,.4,1)}
+  50%{translate:var(--dx) var(--peak);animation-timing-function:cubic-bezier(.6,0,.85,.4)}
+  100%{translate:calc(var(--dx) * 2) 104vh}}
 
 /* "Reduce motion": everything holds still where it is. */
 @media (prefers-reduced-motion:reduce){
