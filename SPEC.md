@@ -189,7 +189,7 @@ This file describes *what* we build. `CLAUDE.md` describes *how* we work.
   are red LED displays. The Classes screen is an arcade game room. Arcade and
   carnival only: no money, chips or betting. Its own font (Alfa Slab One),
   plus Lilita One and VT323 shared with other themes.
-- **Decorations (4):** none ticked means no decorations. They sit behind
+- **Decorations (5):** none ticked means no decorations. They sit behind
   everything on both screens, never cover the name or buttons, are hidden
   from screen readers, never flash (every cycle 2 s or longer), use at most
   about 40 moving pieces each, and hold still when "reduce motion" is on.
@@ -198,6 +198,8 @@ This file describes *what* we build. `CLAUDE.md` describes *how* we work.
   no fangs. No on/off dates: the teacher picks and they stay.
   - **Fall:**
     - *Falling leaves* (rust, orange, gold, brown, red).
+    - *Pumpkin patch* (orange and cream pumpkins without faces, rocking in the
+      bottom-right corner, plus one peeking in at the left edge).
   - **Winter:**
     - *Snowfall* (white only).
     - *Twinkling lights* (just a strand of classic Christmas bulbs — red,

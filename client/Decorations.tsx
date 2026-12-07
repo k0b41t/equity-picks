@@ -183,11 +183,37 @@ function makePennantBanner(rand: () => number): Piece[] {
   return [{ cls: "ep-rope", vars: {} }, ...flags];
 }
 
+// Pumpkin patch: friendly pumpkins (no faces) in the bottom-right corner,
+// the one corner every screen leaves open, plus one small pumpkin peeking in
+// from the left edge. They sit partly below the window's edge and rock a little.
+const PUMPKIN_KINDS = ["orange", "deep", "cream"] as const;
+function makePumpkinPatch(rand: () => number): Piece[] {
+  // [side, distance from that edge (px), width (px)] for each pumpkin.
+  const spots: ["left" | "right", number, number][] = [
+    ["right", -12, 88],
+    ["right", 64, 62],
+    ["right", 118, 48],
+    ["right", 160, 36],
+    ["left", -22, 52],
+  ];
+  return spots.map(([side, from, w], i) => ({
+    cls: `ep-pumpkin ep-pumpkin-${i === 0 ? "orange" : pick(rand, PUMPKIN_KINDS)}`,
+    vars: {
+      [side]: `${from}px`,
+      "--w": `${w}px`,
+      "--sink": i === 0 ? "14%" : "10%", // how much is below the window's edge
+      "--duration": `${3 + rand() * 2.5}s`,
+      "--delay": `${-rand() * 5}s`,
+    },
+  }));
+}
+
 const MAKERS: Record<DecorationId, (rand: () => number) => Piece[]> = {
   snowfall: makeSnowfall,
   "twinkle-lights": makeTwinkleLights,
   "falling-leaves": makeFallingLeaves,
   "pennant-banner": makePennantBanner,
+  "pumpkin-patch": makePumpkinPatch,
 };
 
 // Every chosen decoration, each on its own layer (so they stack).
@@ -237,6 +263,19 @@ function DecorationLayer(props: { kind: DecorationId }) {
 function svgUrl(viewBox: string, body: string): string {
   const svg = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='${viewBox}'>${body}</svg>`;
   return `url("data:image/svg+xml,${encodeURIComponent(svg)}")`;
+}
+
+// A pumpkin: three lobes, ridges, a stem and a leaf. No face.
+function pumpkin(main: string, dark: string): string {
+  return svgUrl(
+    "0 0 120 104",
+    `<path d='M58 28C56 17 60 9 68 5l4 4c-6 4-7 10-6 19Z' fill='#5d6b2b'/>` +
+      `<path d='M70 19c9-11 25-11 31-3-10 9-22 9-31 3Z' fill='#4f7a32'/>` +
+      `<ellipse cx='36' cy='66' rx='31' ry='35' fill='${dark}'/>` +
+      `<ellipse cx='84' cy='66' rx='31' ry='35' fill='${dark}'/>` +
+      `<ellipse cx='60' cy='66' rx='31' ry='38' fill='${main}'/>` +
+      `<path d='M60 29c-9 20-9 54 0 75M60 29c9 20 9 54 0 75' fill='none' stroke='${dark}' stroke-width='3' opacity='.7'/>`,
+  );
 }
 
 // The decorations' look. Added to every page with the theme CSS.
@@ -291,6 +330,15 @@ export const DECORATIONS_CSS = String.raw`
   /* A slightly lighter folded-over top edge, like felt. */
   background:linear-gradient(rgba(255,255,255,.22) 0 16%,rgba(0,0,0,.12) 16% 19%,transparent 19%),var(--color);
   animation:ep-swing var(--duration) ease-in-out var(--delay) infinite alternate}
+
+/* Pumpkin patch: each pumpkin sits on the bottom edge, partly below it. */
+.ep-pumpkin{bottom:0;width:var(--w);aspect-ratio:120/104;translate:0 var(--sink);transform-origin:50% 90%;
+  background:var(--img) center/contain no-repeat;filter:drop-shadow(0 0 1px rgba(255,255,255,.35));
+  animation:ep-rock var(--duration) ease-in-out var(--delay) infinite alternate}
+.ep-pumpkin-orange{--img:${pumpkin("#ef7d22", "#cf5f17")}}
+.ep-pumpkin-deep{--img:${pumpkin("#d9621c", "#b44d12")}}
+.ep-pumpkin-cream{--img:${pumpkin("#efe4c9", "#d3c39b")}}
+@keyframes ep-rock{from{rotate:-3deg}to{rotate:3deg}}
 
 /* "Reduce motion": everything holds still where it is. */
 @media (prefers-reduced-motion:reduce){
