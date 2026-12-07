@@ -189,7 +189,7 @@ This file describes *what* we build. `CLAUDE.md` describes *how* we work.
   are red LED displays. The Classes screen is an arcade game room. Arcade and
   carnival only: no money, chips or betting. Its own font (Alfa Slab One),
   plus Lilita One and VT323 shared with other themes.
-- **Decorations (7):** none ticked means no decorations. They sit behind
+- **Decorations (8):** none ticked means no decorations. They sit behind
   everything on both screens, never cover the name or buttons, are hidden
   from screen readers, never flash (every cycle 2 s or longer), use at most
   about 40 moving pieces each, and hold still when "reduce motion" is on.
@@ -206,6 +206,8 @@ This file describes *what* we build. `CLAUDE.md` describes *how* we work.
       green, blue, yellow, orange — on a dark green wire across the top).
     - *Paper lanterns* (red, gold and coral round lanterns swinging on strings
       from the top; no glow or flicker).
+  - **Spring:**
+    - *Floating hearts* (pinks, red and white, rising).
   - **Anytime:**
     - *Pennant banner* (felt flags in classic colors on a swagged rope across
       the top).

@@ -234,6 +234,15 @@ function makePaperLanterns(rand: () => number): Piece[] {
   }));
 }
 
+// Floating hearts: soft pinks, reds and white, rising slowly.
+const HEART_COLORS = ["#f48fb1", "#e0344a", "#ff6f91", "#ffffff"];
+function makeFloatingHearts(rand: () => number): Piece[] {
+  return drifting(rand, 24, "ep-heart", [14, 30], [16, 28], () => ({
+    "--color": pick(rand, HEART_COLORS),
+    "--opacity": `${0.65 + rand() * 0.3}`,
+  }));
+}
+
 const MAKERS: Record<DecorationId, (rand: () => number) => Piece[]> = {
   snowfall: makeSnowfall,
   "twinkle-lights": makeTwinkleLights,
@@ -242,6 +251,7 @@ const MAKERS: Record<DecorationId, (rand: () => number) => Piece[]> = {
   "pumpkin-patch": makePumpkinPatch,
   "stars-stripes": makeStarsStripes,
   "paper-lanterns": makePaperLanterns,
+  "floating-hearts": makeFloatingHearts,
 };
 
 // Every chosen decoration, each on its own layer (so they stack).
@@ -305,6 +315,9 @@ function svgUrl(viewBox: string, body: string): string {
   const svg = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='${viewBox}'>${body}</svg>`;
   return `url("data:image/svg+xml,${encodeURIComponent(svg)}")`;
 }
+
+const HEART_PATH = "M50 88C20 66 4 50 4 30 4 15 16 5 29 5c10 0 17 6 21 14 4-8 11-14 21-14 13 0 25 10 25 25 0 20-16 36-46 58Z";
+const HEART = svgUrl("0 0 100 100", `<path d='${HEART_PATH}'/>`);
 
 const STAR = svgUrl("0 0 100 100", "<path d='M50 4 61 38h35L68 59l11 35-29-21-29 21 11-35L4 38h35Z'/>");
 
@@ -419,6 +432,14 @@ export const DECORATIONS_CSS = String.raw`
 .ep-lantern-red{--img:${lantern("#d7262e", "#a51920", "#f0b429")}}
 .ep-lantern-gold{--img:${lantern("#f0b429", "#c58a10", "#d7262e")}}
 .ep-lantern-coral{--img:${lantern("#f26b4f", "#c94a33", "#f0b429")}}
+
+/* Floating hearts: rise and sway, turning a little. */
+.ep-heart{left:var(--x);top:0;translate:0 var(--y);width:var(--size);height:var(--size);opacity:var(--opacity);
+  filter:drop-shadow(0 0 1px rgba(60,60,60,.4));
+  animation:ep-rise var(--duration) linear var(--delay) infinite,ep-sway var(--sway-duration) ease-in-out var(--delay) infinite alternate}
+.ep-heart::before{content:"";position:absolute;inset:0;background:var(--color);
+  -webkit-mask:${HEART} center/contain no-repeat;mask:${HEART} center/contain no-repeat;
+  animation:ep-swing var(--spin-duration) ease-in-out var(--delay) infinite alternate}
 
 /* "Reduce motion": everything holds still where it is. */
 @media (prefers-reduced-motion:reduce){
