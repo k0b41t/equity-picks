@@ -15,7 +15,8 @@ export function Header(props: { nav?: ComponentChildren; tools?: ComponentChildr
     <header class="ep-top">
       <h1 class="ep-mark">
         Equity <i>Picks</i>
-        <span aria-hidden="true">✳</span>
+        {/* "✱" (heavy asterisk), not "✳": some computers draw ✳ as a green emoji. */}
+        <span aria-hidden="true">✱</span>
       </h1>
       {props.nav}
       {signedIn && (

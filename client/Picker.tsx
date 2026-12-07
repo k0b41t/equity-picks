@@ -193,7 +193,7 @@ function PickPanel(props: { classId: string; onManageClasses: () => void }) {
               <path id="ep-ring" d="M125,125 m-108,0 a108,108 0 1,1 216,0 a108,108 0 1,1 -216,0" />
             </defs>
             <text>
-              <textPath href="#ep-ring">EVERYONE GETS A TURN ✳ EVERYONE GETS A TURN ✳</textPath>
+              <textPath href="#ep-ring">EVERYONE GETS A TURN ✱ EVERYONE GETS A TURN ✱</textPath>
             </text>
           </svg>
           <button
