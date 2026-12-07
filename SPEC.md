@@ -222,8 +222,12 @@ This file describes *what* we build. `CLAUDE.md` describes *how* we work.
 - **Runtime status (2026-12-03):** Spacefast has deprecated Zero 0.8 in favor of
   SpacePress. Live apps keep running, and new versions were still accepted on
   2026-12-03, but Spacefast says Zero 0.8 is closing to new versions. SpacePress
-  is a waitlist-only Labs beta for our team, so Phase 1 ships on Zero; we move to
-  SpacePress once Spacefast approves our team (see Roadmap).
+  is a waitlist-only Labs beta for our team, so Phase 1 ships on Zero.
+  **Update 2026-12-07:** Spacefast's apps can now also run on **Workers**
+  (plain TypeScript routes with SQL access to the Space's database), which
+  fits our code better than SpacePress. The move is planned in
+  `docs/runtime-move-plan.md` (recommended: Workers; the teacher confirms in
+  step 1). Pushes still built on 2026-12-07.
 - **Tests:** `npm test` runs the automated tests in `tests/` (fairness rules,
   per-teacher ownership checks, CSV import).
 - Still a single-page app, kept simple and well commented.
@@ -244,9 +248,8 @@ This file describes *what* we build. `CLAUDE.md` describes *how* we work.
    equitypicks.omegabluecs.com.
 2. **Phase 2 (committed):** import rosters from Google Classroom. Starts as soon
    as Phase 1 is working.
-3. **Move to SpacePress** when Spacefast approves our team from the Labs
-   waitlist (the teacher joins it in Spacefast Settings → Labs). Needed before
-   Zero 0.8 stops accepting new versions.
+3. **Move off Zero 0.8** before it stops accepting new versions: see
+   `docs/runtime-move-plan.md` (Workers recommended over SpacePress).
 
 ## Out of scope (for now)
 - Grading, attendance, or tracking how students answered.
