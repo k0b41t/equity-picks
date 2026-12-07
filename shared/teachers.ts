@@ -12,10 +12,20 @@ export const TEACHER_EMAIL_DOMAIN = "orangeusd.org";
 // here; the secret that signs our sessions lives in Spacefast, never in code.)
 export const GOOGLE_CLIENT_ID = "728726368306-mvvasvh4kbhsulo3t8evcgrpfccccbfd.apps.googleusercontent.com";
 
-// True when an email address ends in "@orangeusd.org" (any capitalization).
-// "someone@orangeusd.org.evil.com" or "x@notorangeusd.org" do NOT count.
+// True for a student's school account. In Orange USD, student accounts are
+// all digits before the @ (their student number, e.g. 12345678@orangeusd.org);
+// teacher accounts are names (first initial, then last name).
+export function isStudentEmail(email: string | null | undefined): boolean {
+  if (typeof email !== "string") return false;
+  const localPart = email.trim().toLowerCase().split("@")[0];
+  return /^[0-9]+$/.test(localPart);
+}
+
+// True when an email address ends in "@orangeusd.org" (any capitalization)
+// and is not a student account. "someone@orangeusd.org.evil.com" or
+// "x@notorangeusd.org" do NOT count.
 export function isTeacherEmail(email: string | null | undefined): boolean {
   if (typeof email !== "string") return false;
   const cleaned = email.trim().toLowerCase();
-  return cleaned.endsWith("@" + TEACHER_EMAIL_DOMAIN);
+  return cleaned.endsWith("@" + TEACHER_EMAIL_DOMAIN) && !isStudentEmail(cleaned);
 }

@@ -7,7 +7,7 @@ import { createHmac, timingSafeEqual } from "node:crypto";
 import { checkGoogleIdToken } from "../server/google";
 import { makeSession, readSession } from "../server/session";
 import { requireTeacher, teacherFromSession } from "../server/access";
-import { GOOGLE_CLIENT_ID } from "../shared/teachers";
+import { GOOGLE_CLIENT_ID, isStudentEmail, isTeacherEmail } from "../shared/teachers";
 
 const NOW = Date.UTC(2026, 11, 4, 16, 0, 0);
 const TOKEN = "x".repeat(40); // stands in for Google's ID token
@@ -54,6 +54,8 @@ test("Google sign-ins that aren't verified Orange USD teachers are refused", asy
     ["email looks right but not the school's Workspace", { hd: undefined }, "wrong-domain"],
     ["another school's Workspace", { email: "t@other.org", hd: "other.org" }, "wrong-domain"],
     ["tricky look-alike address", { email: "t@orangeusd.org.evil.com" }, "wrong-domain"],
+    ["student account (all digits)", { email: "12345678@orangeusd.org" }, "student"],
+    ["student account, capitals and spaces", { email: " 87654321@OrangeUSD.org " }, "student"],
     ["missing Google ID", { sub: undefined }, "bad-token"],
   ];
   for (const [what, change, reason] of cases) {
@@ -123,4 +125,20 @@ test("requireTeacher refuses a missing pass or a pass for a non-school email", a
   await assert.rejects(() => requireTeacher(ctx, null), /sign in/);
   const outsider = await makeSession({ ...WHO, email: "someone@gmail.com" }, sign, Date.now());
   await assert.rejects(() => requireTeacher(ctx, outsider), /sign in/);
+});
+
+// --- Students are kept out -------------------------------------------------
+
+test("student accounts (all digits before the @) are not teachers", () => {
+  assert.equal(isStudentEmail("12345678@orangeusd.org"), true);
+  assert.equal(isTeacherEmail("12345678@orangeusd.org"), false);
+  // Teacher-style addresses still count, including ones with a digit in them.
+  assert.equal(isTeacherEmail("jsmith@orangeusd.org"), true);
+  assert.equal(isTeacherEmail("jsmith2@orangeusd.org"), true);
+  assert.equal(isStudentEmail("jsmith2@orangeusd.org"), false);
+});
+
+test("a pass made out to a student account is refused", async () => {
+  const studentPass = await makeSession({ ...WHO, email: "12345678@orangeusd.org" }, sign, Date.now());
+  await assert.rejects(() => requireTeacher(ctx, studentPass), /sign in/);
 });

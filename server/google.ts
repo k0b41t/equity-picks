@@ -9,7 +9,7 @@
 //   - has an email Google has verified,
 //   - belongs to the Orange USD Google Workspace (orangeusd.org).
 // Anything missing or unexpected means "no" (we "fail closed").
-import { GOOGLE_CLIENT_ID, TEACHER_EMAIL_DOMAIN, isTeacherEmail } from "../shared/teachers";
+import { GOOGLE_CLIENT_ID, TEACHER_EMAIL_DOMAIN, isStudentEmail, isTeacherEmail } from "../shared/teachers";
 
 // Google's checking service. It answers with the token's contents if the
 // token is genuine, or an error if it isn't.
@@ -17,7 +17,7 @@ const TOKENINFO_URL = "https://oauth2.googleapis.com/tokeninfo?id_token=";
 
 export type GoogleCheck =
   | { ok: true; sub: string; email: string; name: string }
-  | { ok: false; reason: "bad-token" | "wrong-app" | "unverified" | "wrong-domain" | "google-unreachable" };
+  | { ok: false; reason: "bad-token" | "wrong-app" | "unverified" | "wrong-domain" | "student" | "google-unreachable" };
 
 // The plain fetch function; tests pass a pretend one.
 type FetchFn = (url: string) => Promise<{ ok: boolean; json(): Promise<unknown> }>;
@@ -58,6 +58,9 @@ export async function checkGoogleIdToken(
   const email = typeof claims.email === "string" ? claims.email : "";
   const verified = claims.email_verified === "true" || claims.email_verified === true;
   if (!email || !verified) return { ok: false, reason: "unverified" };
+  // Students have school accounts too (all digits before the @): turn them
+  // away with their own message, before the general domain check.
+  if (claims.hd === TEACHER_EMAIL_DOMAIN && isStudentEmail(email)) return { ok: false, reason: "student" };
   if (claims.hd !== TEACHER_EMAIL_DOMAIN || !isTeacherEmail(email)) {
     return { ok: false, reason: "wrong-domain" };
   }
@@ -75,6 +78,7 @@ export const SIGN_IN_PROBLEMS: Record<Exclude<GoogleCheck, { ok: true }>["reason
   "bad-token": "Google sign-in didn't go through. Please try again.",
   "wrong-app": "That sign-in was meant for a different app. Please try again.",
   unverified: "Google hasn't verified that email address.",
+  student: "Equity Picks is for teachers only. Student accounts can't sign in.",
   "wrong-domain": `Equity Picks is only for Orange USD teachers. Please use your @${TEACHER_EMAIL_DOMAIN} Google account.`,
   "google-unreachable": "Couldn't reach Google to check your sign-in. Please try again in a moment.",
 };
