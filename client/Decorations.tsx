@@ -243,6 +243,15 @@ function makeFloatingHearts(rand: () => number): Piece[] {
   }));
 }
 
+// Shamrocks: three shades of green, tumbling down like the leaves.
+const SHAMROCK_COLORS = ["#2e8b3e", "#4caf50", "#1f6b30"];
+function makeShamrocks(rand: () => number): Piece[] {
+  return drifting(rand, 22, "ep-shamrock", [24, 40], [16, 28], () => ({
+    "--color": pick(rand, SHAMROCK_COLORS),
+    "--opacity": `${0.7 + rand() * 0.25}`,
+  }));
+}
+
 const MAKERS: Record<DecorationId, (rand: () => number) => Piece[]> = {
   snowfall: makeSnowfall,
   "twinkle-lights": makeTwinkleLights,
@@ -252,6 +261,7 @@ const MAKERS: Record<DecorationId, (rand: () => number) => Piece[]> = {
   "stars-stripes": makeStarsStripes,
   "paper-lanterns": makePaperLanterns,
   "floating-hearts": makeFloatingHearts,
+  shamrocks: makeShamrocks,
 };
 
 // Every chosen decoration, each on its own layer (so they stack).
@@ -318,6 +328,13 @@ function svgUrl(viewBox: string, body: string): string {
 
 const HEART_PATH = "M50 88C20 66 4 50 4 30 4 15 16 5 29 5c10 0 17 6 21 14 4-8 11-14 21-14 13 0 25 10 25 25 0 20-16 36-46 58Z";
 const HEART = svgUrl("0 0 100 100", `<path d='${HEART_PATH}'/>`);
+
+// Three small hearts around the middle, plus a curved stem.
+const SHAMROCK = svgUrl(
+  "0 0 100 100",
+  [0, 120, 240].map((r) => `<path transform='translate(50 47) rotate(${r}) scale(.45) translate(-50 -88)' d='${HEART_PATH}'/>`).join("") +
+    "<path d='M50 50C54 66 60 80 70 94' fill='none' stroke='black' stroke-width='7' stroke-linecap='round'/>",
+);
 
 const STAR = svgUrl("0 0 100 100", "<path d='M50 4 61 38h35L68 59l11 35-29-21-29 21 11-35L4 38h35Z'/>");
 
@@ -440,6 +457,13 @@ export const DECORATIONS_CSS = String.raw`
 .ep-heart::before{content:"";position:absolute;inset:0;background:var(--color);
   -webkit-mask:${HEART} center/contain no-repeat;mask:${HEART} center/contain no-repeat;
   animation:ep-swing var(--spin-duration) ease-in-out var(--delay) infinite alternate}
+
+/* Shamrocks: fall and sway like leaves; the clover inside turns slowly. */
+.ep-shamrock{left:var(--x);top:0;translate:0 var(--y);width:var(--size);height:var(--size);opacity:var(--opacity);
+  animation:ep-fall var(--duration) linear var(--delay) infinite,ep-sway var(--sway-duration) ease-in-out var(--delay) infinite alternate}
+.ep-shamrock::before{content:"";position:absolute;inset:0;rotate:var(--tilt);background:var(--color);
+  -webkit-mask:${SHAMROCK} center/contain no-repeat;mask:${SHAMROCK} center/contain no-repeat;
+  animation:ep-turn var(--spin-duration) ease-in-out var(--delay) infinite alternate}
 
 /* "Reduce motion": everything holds still where it is. */
 @media (prefers-reduced-motion:reduce){
