@@ -19,10 +19,16 @@ export const THEMES = [
 ] as const;
 
 // Decorations can be stacked: a teacher picks any number of these (or none).
+// Each one has a season `group`, used only to sort the Look menu into
+// headings (Fall, Winter, Spring, Anytime). New ones go at the END of this
+// list: the order here is the order they're saved in, so old saved looks
+// keep working.
+export const DECORATION_GROUPS = ["Fall", "Winter", "Spring", "Anytime"] as const;
+
 export const DECORATIONS = [
-  { id: "snowfall", name: "Snowfall" },
-  { id: "twinkle-lights", name: "Twinkling lights" },
-  { id: "falling-leaves", name: "Falling leaves" },
+  { id: "snowfall", name: "Snowfall", group: "Winter" },
+  { id: "twinkle-lights", name: "Twinkling lights", group: "Winter" },
+  { id: "falling-leaves", name: "Falling leaves", group: "Fall" },
 ] as const;
 
 export type ThemeId = (typeof THEMES)[number]["id"];

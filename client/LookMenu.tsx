@@ -1,18 +1,21 @@
 // client/LookMenu.tsx — the two small round buttons at the top right.
 //
-// 1. The Look button (a little palette) opens a panel with two lists:
-//    Theme (pick one) and Decorations (tick any number — they stack).
+// 1. The Look button (a little palette) opens a panel with:
+//    - Theme: a dropdown (pick one).
+//    - Decorations: pill-shaped checkboxes sorted under season headings
+//      (Fall, Winter, Spring, Anytime). Tick any number — they stack.
+//      "Clear all" unticks them all at once.
 //    Every change applies at once and is saved to the teacher's account
 //    (client/look.ts). Close the panel with the button
 //    again, the Escape key, or by clicking anywhere else.
 // 2. The sparkle button turns decorations on and off on THIS computer.
 //    It's hidden when no decorations are ticked (nothing to turn off).
 //
-// Both are real buttons with spoken labels; themes are radio buttons and
-// decorations are checkboxes, so they work with a keyboard (Tab, arrow keys,
-// Space) and screen readers.
+// Both are real buttons with spoken labels; the theme is a real dropdown and
+// decorations are real checkboxes, so they work with a keyboard (Tab, arrow
+// keys, Space) and screen readers.
 import { useEffect, useRef, useState } from "preact/hooks";
-import { DECORATIONS, sortDecorations, THEMES, type DecorationId, type Look } from "../shared/looks";
+import { DECORATION_GROUPS, DECORATIONS, sortDecorations, THEMES, type DecorationId, type Look, type ThemeId } from "../shared/looks";
 import { Message } from "./ui";
 
 export function LookButtons(props: {
@@ -86,27 +89,61 @@ export function LookButtons(props: {
 
       {open && (
         <div id="ep-look-panel" class="ep-lookpanel" role="group" aria-label="Theme and decorations">
-          <Choices
-            legend="Theme"
-            name="ep-theme"
-            options={THEMES}
-            value={props.look.theme}
-            onPick={(theme) => props.onChange({ ...props.look, theme })}
-          />
+          {/* Theme: one dropdown (there are too many themes for buttons). */}
+          <fieldset class="ep-choices">
+            <legend id="ep-theme-legend">Theme</legend>
+            <div class="ep-lookselect">
+              <select
+                aria-labelledby="ep-theme-legend"
+                value={props.look.theme}
+                onChange={(e) => props.onChange({ ...props.look, theme: e.currentTarget.value as ThemeId })}
+              >
+                {THEMES.map((t) => (
+                  <option key={t.id} value={t.id}>
+                    {t.name}
+                  </option>
+                ))}
+              </select>
+            </div>
+          </fieldset>
+
+          {/* Decorations: checkboxes under season headings, two columns. */}
           <fieldset class="ep-choices">
             <legend>Decorations (pick any)</legend>
-            {DECORATIONS.map((d) => (
-              <label key={d.id} class="ep-choice">
-                <input
-                  type="checkbox"
-                  name="ep-decoration"
-                  value={d.id}
-                  checked={props.look.decorations.includes(d.id)}
-                  onChange={(e) => toggleDecoration(d.id, e.currentTarget.checked)}
-                />
-                <span>{d.name}</span>
-              </label>
-            ))}
+            <div class="ep-decorgrid">
+              {DECORATION_GROUPS.map((group) => {
+                const inGroup = DECORATIONS.filter((d) => d.group === group);
+                if (inGroup.length === 0) return null; // no empty headings
+                return (
+                  <div key={group} class="ep-decorgroup" role="group" aria-labelledby={`ep-decor-${group}`}>
+                    <p id={`ep-decor-${group}`} class="ep-decorhead">
+                      {group}
+                    </p>
+                    {inGroup.map((d) => (
+                      <label key={d.id} class="ep-choice">
+                        <input
+                          type="checkbox"
+                          name="ep-decoration"
+                          value={d.id}
+                          checked={props.look.decorations.includes(d.id)}
+                          onChange={(e) => toggleDecoration(d.id, e.currentTarget.checked)}
+                        />
+                        <span>{d.name}</span>
+                      </label>
+                    ))}
+                  </div>
+                );
+              })}
+            </div>
+            {hasDecoration && (
+              <button
+                type="button"
+                class="ep-linkbtn ep-clearall"
+                onClick={() => props.onChange({ ...props.look, decorations: [] })}
+              >
+                Clear all
+              </button>
+            )}
           </fieldset>
           {hasDecoration && !props.decorationsOn && (
             <p class="ep-hint">Decorations are switched off on this computer (the sparkle button).</p>
@@ -115,33 +152,6 @@ export function LookButtons(props: {
         </div>
       )}
     </div>
-  );
-}
-
-// One list of choices, as radio buttons styled like pills.
-function Choices<Id extends string>(props: {
-  legend: string;
-  name: string;
-  options: readonly { id: Id; name: string }[];
-  value: Id;
-  onPick: (id: Id) => void;
-}) {
-  return (
-    <fieldset class="ep-choices">
-      <legend>{props.legend}</legend>
-      {props.options.map((o) => (
-        <label key={o.id} class="ep-choice">
-          <input
-            type="radio"
-            name={props.name}
-            value={o.id}
-            checked={props.value === o.id}
-            onChange={() => props.onPick(o.id)}
-          />
-          <span>{o.name}</span>
-        </label>
-      ))}
-    </fieldset>
   );
 }
 
@@ -184,7 +194,10 @@ export const LOOK_MENU_CSS = String.raw`
 .ep-iconbtn:hover{border-color:var(--fg)}
 .ep-iconbtn[aria-expanded="true"]{background:var(--fg);color:var(--bg);border-color:var(--fg)}
 .ep-iconbtn[role="switch"][aria-checked="false"]{opacity:.75;border-style:dashed}
-.ep-lookpanel{position:absolute;right:0;top:calc(100% + 10px);z-index:30;width:min(360px,90vw);
+/* The panel never makes the page scroll: on a very short window it scrolls
+   inside itself instead. */
+.ep-lookpanel{position:absolute;right:0;top:calc(100% + 10px);z-index:30;width:min(480px,92vw);
+  max-height:calc(100vh - 110px);overflow-y:auto;overscroll-behavior:contain;
   display:flex;flex-direction:column;gap:18px;padding:20px;border-radius:16px;
   background:var(--bg);color:var(--fg);border:2px solid var(--fg);box-shadow:0 18px 40px rgba(0,0,0,.35)}
 .ep-choices{border:0;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:8px}
@@ -195,4 +208,20 @@ export const LOOK_MENU_CSS = String.raw`
 .ep-choice input:checked + span{background:var(--fg);color:var(--bg);border-color:var(--fg)}
 .ep-choice input:checked + span::before{content:"✓ "}
 .ep-choice input:focus-visible + span{outline:4px solid var(--focus);outline-offset:3px}
+
+/* Theme dropdown: a big rounded box with an arrow. */
+.ep-lookselect{position:relative;width:100%}
+.ep-lookselect select{appearance:none;width:100%;padding:10px 44px 10px 16px;border-radius:12px;border:2px solid var(--line);
+  background:var(--bg);color:var(--fg);font-size:19px;font-weight:600;cursor:pointer}
+.ep-lookselect select:hover{border-color:var(--fg)}
+.ep-lookselect select:focus-visible{outline:4px solid var(--focus);outline-offset:3px}
+.ep-lookselect select option{color:var(--fg);background:var(--bg)}
+.ep-lookselect::after{content:"↓";position:absolute;right:16px;top:50%;translate:0 -50%;font-size:20px;pointer-events:none}
+
+/* Decorations: season groups in two columns, with smaller pills. */
+.ep-decorgrid{display:grid;grid-template-columns:1fr 1fr;gap:14px 16px;width:100%}
+.ep-decorgroup{display:flex;flex-wrap:wrap;align-content:flex-start;gap:6px}
+.ep-decorhead{width:100%;margin:0;font-size:13px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;opacity:.75}
+.ep-lookpanel .ep-decorgrid .ep-choice span{padding:5px 11px;font-size:15px}
+.ep-clearall{margin-top:12px;font-size:14px}
 `;

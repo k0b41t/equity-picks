@@ -102,8 +102,11 @@ This file describes *what* we build. `CLAUDE.md` describes *how* we work.
 ## Themes and decorations (agreed 2026-12-04)
 - **Two small buttons at the top right** (signed in): a **Look** menu and a
   **Decorations on/off** switch.
-- **Look menu:** pick one **theme** and any number of **decorations** (they
-  stack — e.g. snowfall and lights together). A choice applies at once and is
+- **Look menu:** pick one **theme** (a dropdown) and any number of
+  **decorations** (pill checkboxes under season headings: Fall, Winter,
+  Spring, Anytime, with a "Clear all" link). Decorations stack (e.g. snowfall
+  and lights together). The panel always fits the window; on a very short
+  window it scrolls inside itself, never the page. A choice applies at once and is
   saved to the teacher's account, so it follows them to any computer. Stored
   per teacher in the `looks` table: the teacher's ID, theme, and the
   decorations as text like `snowfall,twinkle-lights` (no student data). The server accepts only names from the built-in lists,
