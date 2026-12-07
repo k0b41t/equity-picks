@@ -1,10 +1,11 @@
-// client/Decorations.tsx — the fun moving decorations behind the screen:
-// snowfall, twinkling lights and falling leaves.
+// client/Decorations.tsx — the fun moving decorations behind the screen
+// (snowfall, lights, leaves, pennants...; the full list is DECORATIONS in
+// shared/looks.ts).
 //
 // HOW IT WORKS
 // - <Decorations kinds={["snowfall", "twinkle-lights"]} /> draws one
 //   full-window layer for each chosen decoration (they stack), made of small pieces
-//   (flakes, bulbs, leaves). Each piece gets its own random
+//   (flakes, bulbs, flags...). Each piece gets its own random
 //   place, size, speed and color, stored as CSS variables (--x, --size, ...);
 //   the CSS at the bottom of this file does all the moving.
 // - The layer sits BEHIND everything (z-index -1): it never covers the name
@@ -13,12 +14,14 @@
 //   (every cycle is 2 seconds or longer), at most about 40 moving pieces,
 //   and with "reduce motion" turned on the pieces simply hold still.
 // - Colors are FIXED, not taken from the theme, so every decoration looks the
-//   same in any theme: white snow, classic Christmas bulbs, autumn leaves.
+//   same in any theme: white snow, classic Christmas bulbs, autumn leaves...
 // - Whether decorations show at all (the menu choice, and the on/off switch)
 //   is decided by the screen that uses this (client/look.ts).
 //
 // TO ADD A DECORATION: add it to DECORATIONS in shared/looks.ts, add a
-// "make" function below, list it in MAKERS, and add its CSS.
+// "make" function below, list it in MAKERS, and add its CSS. Anything that
+// stretches across the whole top (a wire, a rope) is drawn in STRANDS.
+import type { JSX } from "preact";
 import { useMemo } from "preact/hooks";
 import type { DecorationId } from "../shared/looks";
 
@@ -105,10 +108,86 @@ function makeFallingLeaves(rand: () => number): Piece[] {
   }));
 }
 
+// ---------------------------------------------------------------------------
+// Shared helpers for the newer decorations.
+
+// Picks one item from a list at random.
+function pick<T>(rand: () => number, list: readonly T[]): T {
+  return list[Math.floor(rand() * list.length)];
+}
+
+// Picks colors for a strand (flags, bulbs): random, but never the same color
+// twice in a row, so it looks mixed like a real one.
+function mixedColors(rand: () => number, colors: readonly string[], count: number): string[] {
+  const out: string[] = [];
+  let previous = -1;
+  for (let i = 0; i < count; i++) {
+    let c = Math.floor(rand() * colors.length);
+    if (c === previous) c = (c + 1 + Math.floor(rand() * (colors.length - 1))) % colors.length;
+    out.push(colors[c]);
+    previous = c;
+  }
+  return out;
+}
+
+// Pieces that fall (or rise) like snow: a random spot, size, speed and sway.
+// `extra` adds each decoration's own settings (color, tilt, ...).
+function drifting(
+  rand: () => number,
+  count: number,
+  cls: string,
+  size: [number, number],
+  duration: [number, number],
+  extra: () => Record<string, string> = () => ({}),
+): Piece[] {
+  return Array.from({ length: count }, () => ({
+    cls,
+    vars: {
+      "--x": `${rand() * 100}vw`,
+      "--y": `${rand() * 100}vh`,
+      "--size": `${size[0] + rand() * (size[1] - size[0])}px`,
+      "--duration": `${duration[0] + rand() * (duration[1] - duration[0])}s`,
+      "--sway-duration": `${3 + rand() * 3}s`,
+      "--sway": `${15 + rand() * 35}px`,
+      "--spin-duration": `${3 + rand() * 4}s`,
+      "--tilt": `${rand() * 360}deg`,
+      "--delay": `${-rand() * 40}s`,
+      ...extra(),
+    },
+  }));
+}
+
+// Pennant banner: felt flags in classic colors.
+const PENNANT_COLORS = ["#d6372b", "#2a5db0", "#f3c22c", "#2f9a4c", "#f07a22", "#f4efe2"];
+
+// Pennant banner: a rope with three swags across the top, and triangle
+// flags hanging from it that sway a little. The rope's curve is
+// y = 3 + 96·t·(1 − t) px within each swag (t from 0 to 1), the same curve
+// the SVG draws, so every flag hangs exactly on the rope.
+function makePennantBanner(rand: () => number): Piece[] {
+  const perSwag = 7;
+  const colors = mixedColors(rand, PENNANT_COLORS, perSwag * 3);
+  const flags = colors.map((color, i) => {
+    const t = ((i % perSwag) + 0.5) / perSwag;
+    return {
+      cls: "ep-flag",
+      vars: {
+        "--x": `${(i + 0.5) * (100 / colors.length)}%`,
+        "--y": `${3 + 96 * t * (1 - t) - 2}px`,
+        "--color": color,
+        "--duration": `${2.6 + rand() * 2}s`,
+        "--delay": `${-rand() * 4}s`,
+      },
+    };
+  });
+  return [{ cls: "ep-rope", vars: {} }, ...flags];
+}
+
 const MAKERS: Record<DecorationId, (rand: () => number) => Piece[]> = {
   snowfall: makeSnowfall,
   "twinkle-lights": makeTwinkleLights,
   "falling-leaves": makeFallingLeaves,
+  "pennant-banner": makePennantBanner,
 };
 
 // Every chosen decoration, each on its own layer (so they stack).
@@ -122,24 +201,42 @@ export function Decorations(props: { kinds: DecorationId[] }) {
   );
 }
 
+// The long pieces that stretch across the whole top of the window, drawn as
+// SVG lines and shapes (stretched to the window's width).
+const STRANDS: Record<string, (key: number) => JSX.Element> = {
+  // The wire the light bulbs hang from: five gentle droops across the top.
+  "ep-wire": (key) => (
+    <svg key={key} class="ep-wire" viewBox="0 0 100 20" preserveAspectRatio="none">
+      <path d="M0,2 Q10,22 20,2 T40,2 T60,2 T80,2 T100,2" />
+    </svg>
+  ),
+  // The pennant banner's rope: three deep swags (see makePennantBanner).
+  "ep-rope": (key) => (
+    <svg key={key} class="ep-rope" viewBox="0 0 100 50" preserveAspectRatio="none">
+      <path d="M0,3 Q16.667,51 33.333,3 T66.667,3 T100,3" />
+    </svg>
+  ),
+};
+
 function DecorationLayer(props: { kind: DecorationId }) {
   // Each decoration gets its own seed, so snow and leaves don't share spots.
   const seed = 20261204 + Object.keys(MAKERS).indexOf(props.kind) * 7919;
   const pieces = useMemo(() => MAKERS[props.kind](randomFrom(seed)), [props.kind]);
   return (
     <div class="ep-decor" data-kind={props.kind} aria-hidden="true">
-      {pieces.map((p, i) =>
-        p.cls === "ep-wire" ? (
-          // The wire the bulbs hang from: four gentle droops across the top.
-          <svg key={i} class="ep-wire" viewBox="0 0 100 20" preserveAspectRatio="none">
-            <path d="M0,2 Q10,22 20,2 T40,2 T60,2 T80,2 T100,2" />
-          </svg>
-        ) : (
-          <i key={i} class={p.cls} style={p.vars} />
-        ),
-      )}
+      {pieces.map((p, i) => STRANDS[p.cls]?.(i) ?? <i key={i} class={p.cls} style={p.vars} />)}
     </div>
   );
+}
+
+// ---------------------------------------------------------------------------
+// Drawings for the newer decorations, as tiny SVG pictures used in the CSS.
+// One-color shapes (hearts, stars, petals...) are used as a "mask", so the
+// piece's own --color fills them. Pictures with several colors (pumpkins,
+// lanterns, ghosts, bats, caps) have their FIXED colors written in.
+function svgUrl(viewBox: string, body: string): string {
+  const svg = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='${viewBox}'>${body}</svg>`;
+  return `url("data:image/svg+xml,${encodeURIComponent(svg)}")`;
 }
 
 // The decorations' look. Added to every page with the theme CSS.
@@ -181,8 +278,22 @@ export const DECORATIONS_CSS = String.raw`
   animation:ep-turn var(--spin-duration) ease-in-out var(--delay) infinite alternate}
 @keyframes ep-turn{from{transform:rotate(-35deg)}to{transform:rotate(35deg)}}
 
+/* Shared by the newer decorations: a slow rise (the opposite of ep-fall),
+   and a gentle swing back and forth. */
+@keyframes ep-rise{from{translate:0 110vh}to{translate:0 -110vh}}
+@keyframes ep-swing{from{rotate:-4deg}to{rotate:4deg}}
+
+/* Pennant banner */
+.ep-rope{top:0;left:0;width:100%;height:50px;overflow:visible}
+.ep-rope path{fill:none;stroke:#9a7b52;stroke-width:2px;vector-effect:non-scaling-stroke}
+.ep-flag{left:var(--x);top:var(--y);width:22px;height:29px;margin-left:-11px;transform-origin:50% 0;
+  clip-path:polygon(0 0,100% 0,50% 100%);
+  /* A slightly lighter folded-over top edge, like felt. */
+  background:linear-gradient(rgba(255,255,255,.22) 0 16%,rgba(0,0,0,.12) 16% 19%,transparent 19%),var(--color);
+  animation:ep-swing var(--duration) ease-in-out var(--delay) infinite alternate}
+
 /* "Reduce motion": everything holds still where it is. */
 @media (prefers-reduced-motion:reduce){
-  .ep-decor > *,.ep-leaf::before{animation:none !important}
+  .ep-decor *,.ep-decor *::before,.ep-decor *::after{animation:none !important}
 }
 `;
