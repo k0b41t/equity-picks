@@ -275,6 +275,28 @@ function makeCherryBlossoms(rand: () => number): Piece[] {
   });
 }
 
+// Bats & ghosts: friendly cartoon bats gliding across with slow, lazy flaps,
+// and smiling ghosts floating up. Nothing scary: no fangs, no spooky faces.
+function makeBatsGhosts(rand: () => number): Piece[] {
+  const bats = Array.from({ length: 7 }, () => ({
+    cls: "ep-bat",
+    vars: {
+      "--y": `${4 + rand() * 80}vh`,
+      "--bx": `${rand() * 90}vw`,
+      "--scale": `${0.7 + rand() * 0.5}`,
+      "--direction": rand() < 0.5 ? "normal" : "reverse", // some fly left, some right
+      "--duration": `${16 + rand() * 12}s`,
+      "--bob-duration": `${2.4 + rand() * 1.6}s`,
+      "--flap-duration": `${2 + rand() * 0.6}s`,
+      "--delay": `${-rand() * 28}s`,
+    },
+  }));
+  const ghosts = drifting(rand, 6, "ep-ghost-float", [38, 58], [26, 38], () => ({
+    "--opacity": `${0.8 + rand() * 0.15}`,
+  }));
+  return [...ghosts, ...bats];
+}
+
 const MAKERS: Record<DecorationId, (rand: () => number) => Piece[]> = {
   snowfall: makeSnowfall,
   "twinkle-lights": makeTwinkleLights,
@@ -286,6 +308,7 @@ const MAKERS: Record<DecorationId, (rand: () => number) => Piece[]> = {
   "floating-hearts": makeFloatingHearts,
   shamrocks: makeShamrocks,
   "cherry-blossoms": makeCherryBlossoms,
+  "bats-ghosts": makeBatsGhosts,
 };
 
 // Every chosen decoration, each on its own layer (so they stack).
@@ -391,6 +414,28 @@ function lantern(paper: string, rib: string, tassel: string): string {
       `<path d='M26 88l-1 12M30 88v12M34 88l1 12' stroke='${tassel}' stroke-width='2.4' stroke-linecap='round'/>`,
   );
 }
+
+// A friendly ghost: wavy bottom, big round eyes, a small smile, pink cheeks.
+const GHOST = svgUrl(
+  "0 0 60 80",
+  "<path d='M30 2C14 2 4 14 4 32v40c5 6 9-2 13 2 4 5 8-4 13 1 5-5 9 4 13-1 4-4 8 4 13-2V32C56 14 46 2 30 2Z' fill='#fbfbff' stroke='#b9b9c9' stroke-width='1.5'/>" +
+    "<ellipse cx='22' cy='30' rx='3.6' ry='5' fill='#2b2b3a'/><ellipse cx='38' cy='30' rx='3.6' ry='5' fill='#2b2b3a'/>" +
+    "<circle cx='16' cy='40' r='3.2' fill='#ffb3c1'/><circle cx='44' cy='40' r='3.2' fill='#ffb3c1'/>" +
+    "<path d='M25 41q5 5 10 0' fill='none' stroke='#2b2b3a' stroke-width='2.4' stroke-linecap='round'/>",
+);
+
+// A bat: two scalloped wings, a round body with pointy ears, and big
+// friendly eyes (white with dark pupils). No fangs.
+const BAT = svgUrl(
+  "0 0 100 50",
+  "<g fill='#3d2a52'>" +
+    "<path d='M46 22C36 9 17 5 2 13c6 4 8 10 6 16 6-4 12-3 15 3 4-5 10-5 13 1 2-5 6-7 10-5Z'/>" +
+    "<path d='M54 22c10-13 29-17 44-9-6 4-8 10-6 16-6-4-12-3-15 3-4-5-10-5-13 1-2-5-6-7-10-5Z'/>" +
+    "<ellipse cx='50' cy='30' rx='8' ry='12'/><circle cx='50' cy='18' r='8.5'/>" +
+    "<path d='M43 14 42 3l6 7ZM57 14l1-11-6 7Z'/></g>" +
+    "<circle cx='46.8' cy='17.5' r='2.7' fill='#fff'/><circle cx='53.2' cy='17.5' r='2.7' fill='#fff'/>" +
+    "<circle cx='47.2' cy='17.9' r='1.3' fill='#1b1324'/><circle cx='53.6' cy='17.9' r='1.3' fill='#1b1324'/>",
+);
 
 // The decorations' look. Added to every page with the theme CSS.
 // Only opacity and movement are animated (smooth, and easy on old laptops).
@@ -502,6 +547,22 @@ export const DECORATIONS_CSS = String.raw`
 @keyframes ep-blow{from{translate:-8vw var(--y0)}to{translate:108vw var(--y1)}}
 /* A gentle 3-D turn on a tilted axis, so the petal never goes edge-on and vanishes. */
 @keyframes ep-flutter{from{transform:rotate3d(.5,.5,1,-50deg)}to{transform:rotate3d(.5,.5,1,50deg)}}
+
+/* Bats & ghosts */
+.ep-ghost-float{left:var(--x);top:0;translate:0 var(--y);width:var(--size);aspect-ratio:60/80;opacity:var(--opacity);
+  background:${GHOST} center/contain no-repeat;
+  animation:ep-rise var(--duration) linear var(--delay) infinite,ep-sway var(--sway-duration) ease-in-out var(--delay) infinite alternate}
+/* A bat crosses the window (some left to right, some right to left),
+   bobbing up and down; the picture inside squashes and stretches slowly,
+   which reads as lazy wing flaps. */
+.ep-bat{left:0;top:var(--y);translate:var(--bx) 0;width:84px;height:42px;scale:var(--scale);
+  animation:ep-fly var(--duration) linear var(--delay) infinite var(--direction),ep-bob var(--bob-duration) ease-in-out var(--delay) infinite alternate}
+.ep-bat::before{content:"";position:absolute;inset:0;background:${BAT} center/contain no-repeat;transform-origin:50% 40%;
+  filter:drop-shadow(0 0 1.5px rgba(255,255,255,.6));
+  animation:ep-flap var(--flap-duration) ease-in-out var(--delay) infinite alternate}
+@keyframes ep-fly{from{translate:-12vw 0}to{translate:108vw 0}}
+@keyframes ep-bob{from{transform:translateY(-14px)}to{transform:translateY(14px)}}
+@keyframes ep-flap{from{scale:1 1}to{scale:1 .5}}
 
 /* "Reduce motion": everything holds still where it is. */
 @media (prefers-reduced-motion:reduce){
