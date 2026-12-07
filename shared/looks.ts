@@ -32,6 +32,7 @@ export const DECORATIONS = [
   { id: "pennant-banner", name: "Pennant banner", group: "Anytime" },
   { id: "pumpkin-patch", name: "Pumpkin patch", group: "Fall" },
   { id: "stars-stripes", name: "Stars & stripes", group: "Anytime" },
+  { id: "paper-lanterns", name: "Paper lanterns", group: "Winter" },
 ] as const;
 
 export type ThemeId = (typeof THEMES)[number]["id"];

@@ -217,6 +217,23 @@ function makeStarsStripes(rand: () => number): Piece[] {
   return [{ cls: "ep-swags", vars: {} }, ...rosettes, ...stars];
 }
 
+// Paper lanterns: round lanterns hanging on strings of different lengths
+// from the top, swinging slowly. They don't glow or flicker.
+const LANTERN_KINDS = ["red", "gold", "coral"] as const;
+function makePaperLanterns(rand: () => number): Piece[] {
+  const count = 8;
+  return Array.from({ length: count }, (_, i) => ({
+    cls: `ep-lantern ep-lantern-${LANTERN_KINDS[(i + Math.floor(rand() * 2)) % LANTERN_KINDS.length]}`,
+    vars: {
+      "--x": `${(i + 0.3 + rand() * 0.4) * (100 / count)}%`,
+      "--w": `${34 + rand() * 14}px`,
+      "--string": `${8 + rand() * 36}px`,
+      "--duration": `${3.5 + rand() * 3}s`,
+      "--delay": `${-rand() * 6}s`,
+    },
+  }));
+}
+
 const MAKERS: Record<DecorationId, (rand: () => number) => Piece[]> = {
   snowfall: makeSnowfall,
   "twinkle-lights": makeTwinkleLights,
@@ -224,6 +241,7 @@ const MAKERS: Record<DecorationId, (rand: () => number) => Piece[]> = {
   "pennant-banner": makePennantBanner,
   "pumpkin-patch": makePumpkinPatch,
   "stars-stripes": makeStarsStripes,
+  "paper-lanterns": makePaperLanterns,
 };
 
 // Every chosen decoration, each on its own layer (so they stack).
@@ -303,6 +321,20 @@ function pumpkin(main: string, dark: string): string {
   );
 }
 
+// A round paper lantern with ribs, gold caps and a tassel.
+function lantern(paper: string, rib: string, tassel: string): string {
+  return svgUrl(
+    "0 0 60 100",
+    `<rect x='19' y='0' width='22' height='9' rx='2' fill='#8a5a12'/>` +
+      `<ellipse cx='30' cy='45' rx='28' ry='36' fill='${paper}'/>` +
+      `<ellipse cx='30' cy='45' rx='15' ry='36' fill='none' stroke='${rib}' stroke-width='2'/>` +
+      `<ellipse cx='30' cy='45' rx='24' ry='36' fill='none' stroke='${rib}' stroke-width='1.6'/>` +
+      `<path d='M30 9v72' stroke='${rib}' stroke-width='2'/>` +
+      `<rect x='19' y='79' width='22' height='9' rx='2' fill='#8a5a12'/>` +
+      `<path d='M26 88l-1 12M30 88v12M34 88l1 12' stroke='${tassel}' stroke-width='2.4' stroke-linecap='round'/>`,
+  );
+}
+
 // The decorations' look. Added to every page with the theme CSS.
 // Only opacity and movement are animated (smooth, and easy on old laptops).
 export const DECORATIONS_CSS = String.raw`
@@ -377,6 +409,16 @@ export const DECORATIONS_CSS = String.raw`
 .ep-star::before{content:"";position:absolute;inset:0;rotate:var(--tilt);background:var(--color);
   -webkit-mask:var(--shape) center/contain no-repeat;mask:var(--shape) center/contain no-repeat;
   animation:ep-turn var(--spin-duration) ease-in-out var(--delay) infinite alternate}
+
+/* Paper lanterns: a string, then the lantern; the whole thing swings from the top. */
+.ep-lantern{left:var(--x);top:0;width:var(--w);height:calc(var(--string) + var(--w) * 1.667);margin-left:calc(var(--w) / -2);
+  transform-origin:50% 0;animation:ep-swing var(--duration) ease-in-out var(--delay) infinite alternate}
+.ep-lantern::before{content:"";position:absolute;left:50%;top:0;width:2px;height:var(--string);margin-left:-1px;background:#6b4a1a}
+.ep-lantern::after{content:"";position:absolute;left:0;right:0;bottom:0;height:calc(var(--w) * 1.667);
+  background:var(--img) center/contain no-repeat;filter:drop-shadow(0 0 1px rgba(0,0,0,.35))}
+.ep-lantern-red{--img:${lantern("#d7262e", "#a51920", "#f0b429")}}
+.ep-lantern-gold{--img:${lantern("#f0b429", "#c58a10", "#d7262e")}}
+.ep-lantern-coral{--img:${lantern("#f26b4f", "#c94a33", "#f0b429")}}
 
 /* "Reduce motion": everything holds still where it is. */
 @media (prefers-reduced-motion:reduce){
